@@ -55,7 +55,7 @@ def load_data(file):
         cols["solvent"] = "Solvent"
     data.rename(columns=cols, inplace=True)
     # remove whitespace from every string cell
-    data = data.applymap(lambda x: x.strip() if isinstance(x, str) else x)
+    data = data.apply(lambda col: col.map(lambda x: x.strip() if isinstance(x, str) else x))
     data['epsilon'] = pd.to_numeric(data['epsilon'], errors='coerce')
     data['nr'] = pd.to_numeric(data['nr'], errors='coerce')
     # all numerical values above 100 are considered have to be converted to eV
