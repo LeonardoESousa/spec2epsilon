@@ -91,7 +91,13 @@ def published():
         frame = pd.read_csv(path, dtype={"probe": str})
         frame["collection"] = path.stem
         frames.append(frame)
-    return pd.concat(frames, ignore_index=True).fillna({"exclude_reason": ""})
+    peaks = pd.concat(frames, ignore_index=True).fillna({"exclude_reason": ""})
+    films = pd.read_csv(DATA / "film_metadata.csv")
+    merged = peaks.merge(films, on=["series", "Solvent"], how="left", validate="many_to_one")
+    targets = merged[merged.host.notna()]
+    if len(targets) != len(films) or targets.epsilon.notna().any() or targets.duplicated(["series", "Solvent"]).any():
+        raise ValueError("Each film must match exactly one blank-epsilon peak")
+    return merged
 
 
 def benchmark(standard=True, exclude=(), data=None):

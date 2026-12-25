@@ -21,15 +21,22 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 @media(max-width:890px){.filmInputs{grid-template-columns:1fr 1fr 1fr auto}.filmInputs label:first-child{grid-row:1;grid-column:1/4}.filmInputs button{grid-row:1;grid-column:4}.filmInputs label:last-of-type{grid-column:3/5}.filmStats strong{width:100%}.filmStats{gap:4px 12px}.filmActions button{padding:7px}.filmActions{gap:6px}}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
-<main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button></nav>
+<main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button></nav>
 <article id="metrics"></article><div class="flex" id="settings"><select aria-label="Constants" id="orig"><option>Literature constants</option><option>Source constants where available</option></select></div>
 <section id="panel"></section>
 <footer>Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, weak below 0.50. These provisional thresholds describe emission prediction only. Check χ and its uncertainty before inferring ε.<br><br>
 <a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains measurements with unresolved solvents or bands outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
 <script>
-const [runs,refs,raw]=DATA_JSON
+const [runs,refs,peaks]=DATA_JSON
+const unpack=t=>t.data.map(row=>Object.fromEntries(t.columns.map((k,i)=>[k,row[i]])))
+const raw=unpack(peaks)
+for(const r of runs)r.p=unpack(r.p)
 const $=id=>document.getElementById(id), panel=$('panel'),fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—',esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function csv(rows,name){let cols=Object.keys(rows[0]),s=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvCell(v){
+ const text=String(v??'')
+ return '"'+(typeof v==='string'&&/^\s*[=+@-]/.test(text)?"'":"")+text.replaceAll('"','""')+'"'
+}
+function csv(rows,name){let cols=Object.keys(rows[0]),s=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(row=>row.map(csvCell).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const backend=API_MODE
 $('mode').textContent=backend?'PYTHON SERVICE':'OFFLINE EDITION'
@@ -38,11 +45,11 @@ let tab=3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Nile Red\n
 function render(){
  request++
  run=runs[tab===3?0:$('orig').selectedIndex]
- $('metrics').style.display=tab===3||tab===2||tab===5?'none':'grid'
- $('title').textContent=tab===3?'Characterization':'Solvent atlas'
- $('subtitle').textContent=tab===3?'Calibrate a probe in solution and estimate film permittivity from its emission.':'Explore the evidence behind the calibration.'
+ $('metrics').style.display=tab===3||tab===2||tab>=5?'none':'grid'
+ $('title').textContent=tab===3?'Characterization':tab===6?'Film atlas':'Solvent atlas'
+ $('subtitle').textContent=tab===6?'Compare independent solution calibrations for the same host.':tab===3?'Calibrate a probe in solution and estimate film permittivity from its emission.':'Explore the evidence behind the calibration.'
  $('metrics').innerHTML=run.metrics.map((v,i)=>'<div><small>'+['Series','Atlas peaks','Median R²','Median Q²','Median MAE'][i]+'</small><b>'+v+(i==4?' meV':'')+'</b></div>').join('')
- document.querySelectorAll('nav button').forEach((b,i)=>{let n=[3,4,0,1,2,5][i];b.className=n===tab?'active':'';b.onclick=()=>{tab=n;render()}})
+ document.querySelectorAll('nav button').forEach((b,i)=>{let n=[3,4,0,1,2,5,6][i];b.className=n===tab?'active':'';b.onclick=()=>{tab=n;render()}})
  $('settings').style.display=tab<2||tab>=4?'flex':'none'
  if(tab===0){
  panel.innerHTML='<h2>Median absolute prediction error</h2><p>Each bar summarizes one held-out prediction per series. Gold marks fewer than three source groups.</p><div class="flex"><label><input type=checkbox id="interp"> Interpolation only</label><label>Minimum sources <select id="min">'+[1,2,3,4,5,6,7,8,9,10].map(v=>'<option>'+v+'</option>').join('')+'</select></label></div><div id="chart"></div>'
@@ -55,7 +62,7 @@ function render(){
  }else if(tab===2){
  panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><div id="refs"></div>'
  ;($('find').oninput=()=>{$('refs').innerHTML=table(['Solvent','ε','nᵣ','Protic','Aliases'],refs.filter(r=>(r.Solvent+' '+r.aliases).toLowerCase().includes($('find').value.toLowerCase())).map(r=>[r.Solvent,r.epsilon,r.nr,r.protic?'Yes':'No',r.aliases.replaceAll('|',', ')]))})()
- }else if(tab===4)advice();else if(tab===5)scan();else upload()
+ }else if(tab===4)advice();else if(tab===5)scan();else if(tab===6)filmAtlas();else upload()
 }
 function bars(){
  const d=run.stats[+inside].filter(r=>r.sources>=min),max=Math.max(1,...d.map(r=>r.median_abs_meV))
@@ -80,6 +87,9 @@ function advice(){
  '<div class="why data"><strong>Data-driven exclusions</strong><br>'+esc(empirical.join(', ')||'None')+'. Recomputed from the atlas on each rebuild. You can override either category.</div>'+
  '<p><strong>Physical limitation</strong> · Specific hydrogen bonding can shift emission independently of bulk polarity. The model omits this contribution. Removing all protics improved dielectric predictions in '+p.wins+' of '+p.sources+' source groups across '+p.series+' eligible series.</p>'+
  '<p><strong>Empirical test</strong> · Positive gain means lower mean absolute error in αₛₜ = (ε − 1)/(ε + 1) for the same other solvents. Emission gain is reported separately in meV.</p>'+
+ '<h2>Protic solvents under the same test</h2><p>First exclude '+esc(empirical.join(', ')||'no aprotic solvents')+' from both fits. Test one protic at a time, then all together. The final columns show the original comparison with every aprotic included. A physical default can differ from the evidence.</p>'+
+ table(['Candidate','Evidence','Wins / groups','α gain','All aprotics · wins','All aprotics · gain'],a.filter(r=>r.decision==='Exclude · protic').map(r=>[r.name,r.evidence,r.wins+' / '+r.sources,fmt(r.gain,5),r.with_all_wins+' / '+r.with_all_sources,fmt(r.with_all_gain,5)]))+
+ '<h2>Calibration defaults</h2>'+
  table(['Candidate','Advice','α gain','Wins / groups','Series','Emission gain (meV)'],a.map(r=>[r.name,r.decision.replace('Exclude · protic','Physical').replace('Exclude · empirical','Data-driven'),fmt(r.gain,5),r.wins+' / '+r.sources,r.series,fmt(r.gain_meV,2)]))+
  '<details><summary>Selection rule and coverage</summary><p>Each series needs four remaining aprotic targets. For each target, fit with and without the candidate, excluding the target both times. Compare absolute errors without clipping. Other protics are always omitted. Gain is the median paired MAE reduction within a DOI group, then the median across groups.</p><p>Empirical exclusion requires ≥3 source groups, ≥⅔ wins and gain above 0.005. Smaller samples are marked limited. Review indicates some positive evidence below threshold. Only exclusions start unchecked. Characterization uses literature constants.</p></details><br>'+
  '<button onclick="csv(run.advice, &quot;recommendations&quot;)">Download comparison</button>'
@@ -125,8 +135,8 @@ function effects(all,p,f){
 }
 /* FILM_JS */
 function upload(){
- panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Paste solvent names and peaks for one probe. Use at least three selected solvents. Values above 100 are read as nm, others as eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit.</p></details><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
- $('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
+ panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Paste solvent names and peaks for one probe. Use at least three selected solvents. Values above 100 are read as nm, others as eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
+ $('combined').onclick=()=>csv(combinedExample(['1-Mes']),'solution_and_films');$('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
  $('file').onchange=async e=>{if(e.target.files.length){sample=await e.target.files[0].text();$('paste').value=sample;$('paste').oninput();if(!backend)calc()}}
  $('calc').onclick=calc;if(!backend||!edited)calc()
 }

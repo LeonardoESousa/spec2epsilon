@@ -12,6 +12,10 @@ def records(frame):
     return json.loads(frame.to_json(orient="records"))
 
 
+def packed(frame):
+    return json.loads(frame.to_json(orient="split", index=False))
+
+
 def render(server=False):
     runs = []
     for standard in (True, False):
@@ -25,12 +29,12 @@ def render(server=False):
             stats, curve, folds = profile(p[~p.solvent.isin(drop)])
             profiles.append(dict(label=label, stats=stats, folds=records(folds),
                                  curve=curve.round(8).values.tolist()))
-        runs.append(dict(f=records(f), p=records(p), advice=records(report),
+        runs.append(dict(f=records(f), p=packed(p), advice=records(report),
                          omit=sorted(omit), profiles=profiles,
                          stats=[records(solvent_stats(a).reset_index()) for a in (p, p[~p.extrapolation])],
                          metrics=[len(f), len(p), round(f.R2.median(), 3),
                                   round(f.Q2.median(), 3), round(f.MAE_meV.median(), 1)]))
-    data = json.dumps([runs, records(solvents()), records(published())], ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps([runs, records(solvents()), packed(published())], ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "template.html").read_text(encoding="utf8")
     return template.replace("/* FILM_JS */", (ROOT / "films.js").read_text(encoding="utf8")).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))

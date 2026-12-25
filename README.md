@@ -156,6 +156,41 @@ The original project constants are retained for comparison. The DMPA label
 is unresolved, so this row is excluded in both modes. Ethanol and water
 are retained for diagnostics and initially unchecked for characterization.
 
+### Film measurements
+
+[Film metadata](spec2epsilon/data/film_metadata.csv) joins the original blank-ε
+rows by series and target label. Only explicitly annotated films enter Film atlas.
+The deposit supplies the emission peaks and assumed nᵣ = 1.55. Loading values
+for 1-Mes follow Fig. 3 of the method paper. Film sources include
+[PS and PMMA](https://doi.org/10.1002/anie.202405158),
+[Zeonex and CBP](https://doi.org/10.1021/acs.jpcc.4c05319), and
+[DCM2 in PS with varying camphoric anhydride](https://doi.org/10.1103/PhysRevLett.91.247403)
+with [loading reported by the authors](https://www.rle.mit.edu/media/pr146/pr146_ch26_Bulovic.pdf).
+Only 0% CA shares the PS group. Deposited DCM2 energies are retained even
+where the rounded article endpoints differ. Original film DOI is stored
+separately from solution calibration provenance.
+
+### Recent projects
+
+[Recent project measurements](spec2epsilon/data/recent_projects_v1.csv)
+include 48 published solution maxima from 13 compounds. Rows with an
+exclude_reason remain available for inspection. Constants use atlas
+defaults. ACS supplementary information is CC BY-NC 4.0. Original
+tables, bands, PLQY and quality flags accompany the measurements.
+
+- P01, [Aota et al.](https://doi.org/10.1021/jacs.6c12459),
+  [Table S3a–d](https://doi.org/10.1021/jacs.6c12459.s007).
+  Use the long-wave band of 1–3. Archive the unmatched DMF band of 3
+  and short-wave control 4. Weak bands remain flagged.
+- P02, [Aota et al.](https://doi.org/10.1021/cbe.6c00141),
+  [Table S1](https://doi.org/10.1021/cbe.6c00141.s002).
+  Monomer 1 only. P01 and P02 are chemically related. Both tables
+  report PLQY as fractions, converted here to percent.
+- P03, [Wierzba et al.](https://doi.org/10.1039/d6sc06593g), Table 1.
+  Archive 9a, 9b and 8b in THF due to near-quenching. The remaining
+  three-point controls have no leave-one-solvent-out score. Two points
+  for 8b are retained without a fit.
+
 ### Additional literature series
 
 [The literature table](spec2epsilon/data/literature_v1.csv) records the source

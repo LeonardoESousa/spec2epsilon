@@ -64,7 +64,7 @@ function parseFilms(text){
   return {name:row[name],nr:row[nr],peak:row[peak],unit:unit==='ev'||(unit!=='nm'&&+row[peak]<=100)?'eV':'nm'}
  })
 }
-function calibration(text){
+function calibration(text,filmTargets=null){
  const [head,...rows]=csvLines(text),keys=head.map(k=>k.toLowerCase())
  const solvent=keys.indexOf('solvent'),eps=keys.indexOf('epsilon'),nr=keys.indexOf('nr')
  const peaks=keys.map((k,i)=>i).filter(i=>![solvent,eps,nr].includes(i))
@@ -89,7 +89,8 @@ function calibration(text){
   const n=index**2
   points.push({solvent:ref.Solvent,epsilon:e,nr:index,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v})
  }
- if(targets.length&&importedFrom!==text){films=targets;exampleFilms=false;importedFrom=text}
+ if(filmTargets)filmTargets.push(...targets)
+ else if(targets.length&&importedFrom!==text){films=targets;exampleFilms=false;importedFrom=text}
  return points
 }
 function filmPanel(p,f){
@@ -150,4 +151,109 @@ function filmPanel(p,f){
   if(data.length)csv(data,'film_predictions')
  }
  renderRows()
+}
+
+// Host and composition are curated separately from the calibration solvent names.
+function combinedExample(names){
+ const rows=new Map()
+ for(const name of names){
+  const series=raw.find(r=>r.host&&r.probe===name).series
+  const solutions=runs[0].p.filter(r=>r.series===series)
+  for(const r of [...solutions,...raw.filter(r=>r.series===series&&r.host)]){
+   const key=r.host||r.solvent
+   if(!rows.has(key))rows.set(key,{Solvent:key,epsilon:r.epsilon,nr:r.nr,...Object.fromEntries(names.map(n=>[n,'']))})
+   rows.get(key)[name]=r.peak
+  }
+ }
+ return [...rows.values()]
+}
+function readComparison(text){
+ const [head,...rows]=csvLines(text)
+ if(head.slice(0,3).join(',').toLowerCase()!=='solvent,epsilon,nr'||head.length<4||
+    rows.some(row=>row.length!==head.length))throw Error('Use Solvent,epsilon,nr and one column per probe. Quote names containing commas.')
+ const names=head.slice(3)
+ if(new Set(names.map(n=>n.toLowerCase())).size!==names.length||names.includes(''))throw Error('Provide unique probe names.')
+ const quote=v=>'"'+v.replaceAll('"','""')+'"'
+ const groups=[]
+ names.forEach((name,i)=>{
+  const data=rows.filter(row=>row[i+3])
+  if(!data.some(row=>!row[1]))return
+  const targets=[]
+  const points=calibration('Solvent,epsilon,nr,Probe\n'+data.map(r=>[...r.slice(0,3),r[i+3]].map(quote).join(',')).join('\n'),targets)
+  for(const t of targets){
+   if(!Number.isFinite(+t.nr)||+t.nr<1)throw Error('Supply film nᵣ for '+t.name)
+   groups.push({host:t.name,probe:name,series:name,peak:+t.peak,nr:+t.nr,unit:t.unit,points})
+  }
+ })
+ if(!groups.length)throw Error('Leave epsilon blank on film rows and provide at least one film peak.')
+ return groups
+}
+function filmEstimates(groups,omit){
+ return groups.map(t=>{
+  const p=t.points.filter(r=>!omit.includes(r.solvent))
+  const {host,probe,series,peak,unit,nr,probe_wt_pct,film_doi}=t
+  const row={host,probe,series,peak,unit,nr,probe_wt_pct,film_doi,solvents:p.length,chi:null,E_vac:null,direct_epsilon:null,
+   epsilon:null,p16:null,p84:null,rejected_pct:null,accepted:0,warning:''}
+  if(p.length<3||Math.max(...p.map(r=>r.x))-Math.min(...p.map(r=>r.x))<1e-10)
+   return {...row,warning:'Insufficient calibration'}
+  const f=fit(p)
+  if(!(f.chi>1e-10))return {...row,warning:'Nonpositive χ'}
+  const {pairs,slopeSD}=fitDraws(p,f),energy=unit==='nm'?1240/peak:peak
+  const result=predictFilm(pairs,energy,nr),x=(f.E_vac-energy)/f.chi
+  const warnings=[]
+  if(f.chi<=2*slopeSD)warnings.push('Weak χ')
+  if(!result.accepted)warnings.push('No physical samples')
+  else if(result.rejected_pct>=20)warnings.push('High rejection')
+  if(x<Math.min(...p.map(r=>r.x))||x>Math.max(...p.map(r=>r.x)))warnings.push('Extrapolation')
+  const w=(x+(nr**2-1)/(nr**2+1))/2
+  const direct_epsilon=w<1?(1+w)/(1-w):null
+  if(direct_epsilon===null||direct_epsilon<nr**2)warnings.push('Direct inversion outside physical bounds')
+  return {...row,...result,direct_epsilon,chi:f.chi,E_vac:f.E_vac,warning:warnings.join(' · ')}
+ })
+}
+let privateFilms=[]
+function filmAtlas(){
+ const published=raw.filter(t=>t.host).map(t=>({...t,points:run.p.filter(r=>r.series===t.series)}))
+ panel.innerHTML='<div class="flex"><h2>One host, different probes</h2><button id="fxCSV">Results CSV</button></div>'+
+ '<p>Each probe uses its own solution fit. Select a host to compare the inferred ε and central 68% intervals after physical filtering. Direct ε uses the fitted coefficients before filtering. Differences can also reflect loading, preparation, local interactions or the assumed nᵣ.</p>'+
+ '<div class="flex"><label>Data <select id="fxSource"><option>Published films</option><option>My CSV</option></select></label><label>Host <select id="fxHost"></select></label><label><input id="fxAll" type="checkbox"> Include all calibration solvents</label></div>'+
+ '<div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
+ '<button id="fxExample">Combined CSV example</button> <input type="file" id="fxUpload" accept=".csv"><div id="fxError" role="alert"></div>'+
+ '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. No pooling across probes. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The DTU deposit supplies the film peaks and assumed nᵣ. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
+ const source=$('fxSource'),host=$('fxHost'),out=$('fxResults')
+ function redraw(){
+  const local=source.selectedIndex===1
+  const selected=(local?privateFilms:published).filter(t=>!host.value||host.value===t.host)
+  $('fxCSV').disabled=!selected.length
+  if(!selected.length){out.textContent='Choose a combined CSV below.';return}
+  const results=filmEstimates(selected,$('fxAll').checked?[]:run.omit)
+  const rows=results.filter(r=>r.epsilon!=null)
+  const distinct=new Set(rows.map(r=>r.probe)).size
+  const spread=Math.max(...rows.map(r=>r.epsilon))-Math.min(...rows.map(r=>r.epsilon))
+  const message=!host.value?'Each composition is separate.':distinct>1?distinct+' probes · range of medians Δε = '+fmt(spread,2):'A comparison requires two different probes with valid estimates.'
+  out.innerHTML='<div class="why data">'+message+'</div>'+results.map(r=>
+   '<div class="film"><div class="filmStats"><strong>'+esc(r.host)+' · '+esc(r.probe)+'</strong><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
+   '<div>Direct ε '+fmt(r.direct_epsilon,2)+' · lower bound '+fmt(r.nr**2,3)+'</div>'+
+   '<small>'+r.peak+' '+r.unit+' · nᵣ '+r.nr+' · '+(r.probe_wt_pct!=null?r.probe_wt_pct+' wt% · ':'')+r.solvents+' solvents · '+fmt(r.rejected_pct,2)+'% rejected</small>'+
+   (r.warning?'<div class="caution">'+r.warning+'</div>':'')+'</div>').join('')+
+   table(['Probe','Host','χ (eV)','Eᵥₐ꜀ (eV)','Film DOI'],results.map(r=>[r.probe,r.host,fmt(r.chi,3),fmt(r.E_vac,3),r.film_doi||'User data']))
+  $('fxCSV').onclick=()=>csv(results,'film_comparison')
+ }
+ function reload(){
+  const groups=source.selectedIndex?privateFilms:published
+  const hosts=[...new Set(groups.map(t=>t.host))]
+  host.replaceChildren(new Option('All hosts',''),...hosts.map(h=>new Option(h,h)))
+  host.value=hosts.find(h=>new Set(groups.filter(t=>t.host===h).map(t=>t.probe)).size>1)||''
+  redraw()
+ }
+ $('fxExample').onclick=()=>csv(combinedExample(['1-Mes','DCM2']),'combined_probes')
+ $('fxUpload').onchange=async e=>{
+  if(!e.target.files.length)return
+  try{privateFilms=readComparison(await e.target.files[0].text());source.selectedIndex=1;reload();$('fxError').textContent=''}
+  catch(err){$('fxError').textContent=err.message}
+  e.target.value=''
+ }
+ source.onchange=reload
+ host.onchange=$('fxAll').onchange=redraw
+ reload()
 }

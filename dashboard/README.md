@@ -24,6 +24,23 @@ acceptance. High rejection can bias these estimates. Intervals account
 for fit uncertainty alone and omit peak error, refractive index uncertainty
 and model mismatch. A flat or negative fitted χ disables prediction.
 
+## Film atlas
+
+Use the combined example in Film atlas for multi-probe comparisons.
+The first three columns are `Solvent,epsilon,nr`. Follow them with one
+column per probe. Leave epsilon empty only on film rows and leave missing
+peaks empty. Match hosts by composition and give distinct blends distinct
+names. Use one refractive index per row. Uploaded data stay local and
+are analyzed separately from the published collection. The calibration
+selection here uses atlas defaults or all solvents, independently of
+manual changes in Characterization.
+
+Direct ε is the inversion at the fitted coefficients, before applying
+the physical constraint. A response at or above one has no finite physical
+inverse. Compare direct estimates and rejection rates before interpreting
+the spread of accepted medians. The same host label does not guarantee
+matched loading, morphology, local environment or preparation.
+
 ## GitHub Pages
 
 In Settings → Pages, select Deploy from a branch, solvent-atlas and /docs, then Save. Only the generated HTML is required. Check the URL displayed in Settings. Peak fitting runs in JavaScript on the device. Python builds the published benchmarks and recommendations ahead of time.
@@ -55,8 +72,12 @@ The atlas retains eligible protic measurements to assess the model. Protic
 solvents start unchecked because the electrostatic model omits specific
 hydrogen bonding. This physical rule applies even to unmeasured reference
 solvents. For an aprotic candidate, start from aprotic measurements only.
-For one protic candidate, add just that solvent to the same aprotic set.
-The joint comparison adds all protic solvents at once.
+First identify empirical exclusions among aprotic solvents. Remove those
+from both sides of the protic comparisons. For one protic candidate,
+add just that solvent to the retained aprotic set.
+The joint comparison adds all protic solvents at once. The with_all_*
+columns repeat these tests including all aprotics. Evidence applies the
+same empirical rule to every candidate. The physical default is separate.
 
 For each eligible series, hold out every remaining solvent in turn and
 refit with and without the candidate, requiring three distinct remaining

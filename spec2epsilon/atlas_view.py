@@ -38,7 +38,7 @@ def render_atlas():
         st.caption("Protic solvents are excluded on physical grounds. Other exclusions require "
                    "at least three source groups, two-thirds wins and median paired gain above "
                    "0.005 in absolute dielectric response error. Positive gains favor omission. "
-                   "Test-only selections below do not change this comparison.")
+                   "Protic tests omit empirically excluded aprotics. Columns with_all_* retain them. Evidence applies the same test to every candidate.")
         st.dataframe(report, hide_index=True)
     with st.expander("Response denominator"):
         st.caption("Same n in [0, 1] in both terms. Recommended solvents only. Test error is evaluated "
@@ -142,5 +142,5 @@ def render_atlas():
                     "introduce specific interactions. Use the test-only selector to assess them.")
         st.caption("L01–L13 record additional literature series. Open Probe fits for DOI links. "
                    "See exclude_reason for ambiguous bands and mixtures.")
-        st.dataframe(raw, hide_index=True, width="stretch")
+        st.dataframe(raw.astype({"source_table": "string"}), hide_index=True, width="stretch")
         _download("Download published peaks", raw, "published.csv")

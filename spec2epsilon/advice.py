@@ -39,21 +39,30 @@ def recommendations(points):
     protic = set(refs.loc[refs.protic, "Solvent"])
     aprotic = points[~points.solvent.isin(protic)]
     rows = []
-    for name in sorted(points.solvent.unique()) + ["All protic"]:
+    # Decide aprotics first, independent of all protic observations.
+    names = set(points.solvent.unique())
+    drop = set()
+    for name in sorted(names - protic) + sorted(names & protic) + ["All protic"]:
         physical = name in protic or name == "All protic"
         if physical:
             data = points if name == "All protic" else points.loc[
                 ~points.solvent.isin(protic) | (points.solvent == name)]
         else:
             data = aprotic
-        paired = compare(data, protic if name == "All protic" else [name])
+        candidate = protic if name == "All protic" else [name]
+        baseline = {}
+        if physical:
+            original = compare(data, candidate).groupby("source").gain.median()
+            baseline = dict(with_all_gain=original.median(), with_all_sources=len(original),
+                            with_all_wins=int((original > 0).sum()),
+                            omitted_aprotics=", ".join(sorted(drop)))
+            data = data.loc[~data.solvent.isin(drop)]
+        paired = compare(data, candidate)
         grouped = paired.groupby("source")[["gain", "gain_meV"]].median()
         count = len(grouped)
         wins = int((grouped.gain > 0).sum())
         gain = grouped.gain.median()
-        if physical:
-            decision = "Exclude · protic"
-        elif count < 3:
+        if count < 3:
             decision = "Limited data"
         elif wins * 3 >= 2 * count and gain > .005:
             decision = "Exclude · empirical"
@@ -61,10 +70,13 @@ def recommendations(points):
             decision = "Review"
         else:
             decision = "Retain"
+        if not physical and decision == "Exclude · empirical":
+            drop.add(name)
         rows.append(dict(name=name, series=len(paired), sources=count, wins=wins,
                          gain=gain, gain_meV=grouped.gain_meV.median(),
                          before=paired.before.median(), after=paired.after.median(),
-                         decision=decision))
+                         evidence=decision.replace(" · empirical", ""), **baseline,
+                         decision="Exclude · protic" if physical else decision))
     return pd.DataFrame(rows).sort_values("gain", ascending=False)
 
 

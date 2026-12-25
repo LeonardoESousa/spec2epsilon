@@ -8,6 +8,17 @@ from spec2epsilon.visualization import characterize
 
 
 class AtlasTests(unittest.TestCase):
+    def test_films_and_projects(self):
+        raw = published()
+        films = raw[raw.host.notna()]
+        self.assertEqual(len(films), 12)
+        self.assertTrue(films.epsilon.isna().all())
+        self.assertEqual(set(films[films.host == "PS"].probe), {"1-Mes", "DCM2"})
+        projects = raw[raw.collection == "recent_projects_v1"]
+        self.assertEqual((len(projects), projects.exclude_reason.ne("").sum()), (48, 13))
+        fits, points = benchmark(data=projects)
+        self.assertEqual((len(fits), len(points), fits.Q2.notna().sum()), (9, 33, 4))
+
     def test_collection(self):
         raw = published()
         raw = raw[raw.collection == "dtu_v1"]
