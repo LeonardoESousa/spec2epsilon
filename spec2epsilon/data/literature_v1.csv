@@ -1,0 +1,87 @@
+Solvent,epsilon,nr,probe,peak,unit,source,series,exclude_reason,source_table,secondary_nm,wavenumber_cm_1,constants_origin,original_doi
+n-Hexane,1.8819,1.3749,PRODAN,390.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1111/j.1751-1097.1993.tb04921.x
+Toluene,2.3741,1.4961,PRODAN,416.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/jp036013r
+Chloroform,4.7113,1.4459,PRODAN,440.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+Tetrahydrofuran,7.4257,1.405,PRODAN,431.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1111/j.1751-1097.1993.tb04921.x
+Acetonitrile,35.688,1.3442,PRODAN,462.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+Dimethylformamide,37.219,1.4305,PRODAN,461.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+Dimethyl sulfoxide,46.826,1.4783,PRODAN,464.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/jp036013r
+2-Propanol,19.264,1.3776,PRODAN,480.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/jp036013r
+Ethanol,24.852,1.3611,PRODAN,496.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+Methanol,32.613,1.3288,PRODAN,505.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+"1,2-Propanediol",32.0,1.432,PRODAN,510.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+Ethylene glycol,40.245,1.4318,PRODAN,515.0,nm,10.1021/jo0616660,L01 · PRODAN,,1,,,reference,10.1021/bi00581a025
+n-Hexane,1.8819,1.3749,Compound 12,483.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Toluene,2.3741,1.4961,Compound 12,507.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Chloroform,4.7113,1.4459,Compound 12,525.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Tetrahydrofuran,7.4257,1.405,Compound 12,533.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Acetonitrile,35.688,1.3442,Compound 12,551.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Dimethylformamide,37.219,1.4305,Compound 12,557.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Dimethyl sulfoxide,46.826,1.4783,Compound 12,566.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+1-Propanol,20.524,1.385,Compound 12,537.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Ethanol,24.852,1.3611,Compound 12,545.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Methanol,32.613,1.3288,Compound 12,546.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+"1,2-Propanediol",32.0,1.432,Compound 12,546.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+Ethylene glycol,40.245,1.4318,Compound 12,554.0,nm,10.1021/jo0616660,L01 · Compound 12,,1,,,reference,10.1021/jo0616660
+n-Hexane,1.8819,1.3749,Anthradan (13),483.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Toluene,2.3741,1.4961,Anthradan (13),507.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Chloroform,4.7113,1.4459,Anthradan (13),536.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Tetrahydrofuran,7.4257,1.405,Anthradan (13),529.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Acetonitrile,35.688,1.3442,Anthradan (13),557.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Dimethylformamide,37.219,1.4305,Anthradan (13),557.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Dimethyl sulfoxide,46.826,1.4783,Anthradan (13),569.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+1-Propanol,20.524,1.385,Anthradan (13),585.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Ethanol,24.852,1.3611,Anthradan (13),601.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Methanol,32.613,1.3288,Anthradan (13),604.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+"1,2-Propanediol",32.0,1.432,Anthradan (13),598.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Ethylene glycol,40.245,1.4318,Anthradan (13),617.0,nm,10.1021/jo0616660,L01 · Anthradan (13),,1,,,reference,10.1021/jo0616660
+Water,78.355,1.3328,MOT,507.0,nm,10.1039/D0RA08433F,L02 · MOT,Multiple bands and biexponential decay in water,1,465,,reference,10.1039/D0RA08433F
+Methanol,32.613,1.3288,MOT,460.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Ethanol,24.852,1.3611,MOT,456.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+2-Propanol,19.264,1.3776,MOT,453.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Isobutanol,16.777,1.3955,MOT,452.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+1-Butanol,17.332,1.3993,MOT,454.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Dimethyl sulfoxide,46.826,1.4783,MOT,473.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Dimethylformamide,37.219,1.4305,MOT,466.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Dichloromethane,8.93,1.4242,MOT,451.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Acetonitrile,35.688,1.3442,MOT,461.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Chloroform,4.7113,1.4459,MOT,450.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Tetrahydrofuran,7.4257,1.405,MOT,447.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+"1,4-Dioxane",2.2099,1.4224,MOT,441.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Ethyl acetate,5.9867,1.3723,MOT,453.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,,,reference,10.1039/D0RA08433F
+Toluene,2.3741,1.4961,MOT,426.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,439,,reference,10.1039/D0RA08433F
+Cyclohexane,2.0165,1.4266,MOT,407.0,nm,10.1039/D0RA08433F,L02 · MOT,,1,428,,reference,10.1039/D0RA08433F
+Water,78.355,1.3328,DMAT,612.0,nm,10.1039/D0RA08433F,L02 · DMAT,Multiple bands and biexponential decay in water,1,583,,reference,10.1039/D0RA08433F
+Methanol,32.613,1.3288,DMAT,577.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Ethanol,24.852,1.3611,DMAT,565.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+2-Propanol,19.264,1.3776,DMAT,558.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Isobutanol,16.777,1.3955,DMAT,553.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+1-Butanol,17.332,1.3993,DMAT,555.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Dimethyl sulfoxide,46.826,1.4783,DMAT,620.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Dimethylformamide,37.219,1.4305,DMAT,619.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Dichloromethane,8.93,1.4242,DMAT,540.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Acetonitrile,35.688,1.3442,DMAT,585.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Chloroform,4.7113,1.4459,DMAT,517.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Tetrahydrofuran,7.4257,1.405,DMAT,539.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+"1,4-Dioxane",2.2099,1.4224,DMAT,503.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Ethyl acetate,5.9867,1.3723,DMAT,534.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Toluene,2.3741,1.4961,DMAT,492.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,,,reference,10.1039/D0RA08433F
+Cyclohexane,2.0165,1.4266,DMAT,458.0,nm,10.1039/D0RA08433F,L02 · DMAT,,1,476,,reference,10.1039/D0RA08433F
+"1,4-Dioxane",2.25,1.4224,Triphenylimidazole derivative (2),503.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Chloroform,4.81,1.4459,Triphenylimidazole derivative (2),502.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Ethyl acetate,6.02,1.3723,Triphenylimidazole derivative (2),515.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Tetrahydrofuran,7.58,1.405,Triphenylimidazole derivative (2),520.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Dichloromethane,8.93,1.4242,Triphenylimidazole derivative (2),523.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Methanol,32.7,1.3288,Triphenylimidazole derivative (2),554.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Dimethylformamide,36.7,1.4305,Triphenylimidazole derivative (2),559.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+Dimethyl sulfoxide,46.7,1.4783,Triphenylimidazole derivative (2),568.0,nm,10.1039/C9RA01275C,L03 · Triphenylimidazole derivative (2),,4,,,"article epsilon, reference nr",10.1039/C9RA01275C
+n-Hexane,1.88,1.372,Nile Red,566.2514156285391,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,17660,article,10.3762/bjoc.15.248
+Toluene,2.37,1.494,Nile Red,572.4098454493417,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,17470,article,10.3762/bjoc.15.248
+Chloroform,4.89,1.442,Nile Red,601.3229104028864,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16630,article,10.3762/bjoc.15.248
+Ethyl acetate,5.99,1.37,Nile Red,593.8242280285035,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16840,article,10.3762/bjoc.15.248
+Dichloromethane,8.87,1.421,Nile Red,605.6935190793458,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16510,article,10.3762/bjoc.15.248
+"1,2-Dichloroethane",10.36,1.443,Nile Red,607.5334143377886,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16460,article,10.3762/bjoc.15.248
+Acetone,20.56,1.356,Nile Red,614.6281499692686,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16270,article,10.3762/bjoc.15.248
+Ethanol,24.6,1.36,Nile Red,638.1620931716656,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,15670,article,10.3762/bjoc.15.248
+Methanol,32.32,1.327,Nile Red,643.5006435006435,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,15540,article,10.3762/bjoc.15.248
+Acetonitrile,36.65,1.342,Nile Red,621.5040397762585,nm,10.3762/bjoc.15.248,L04 · Nile Red,,1,,16090,article,10.3762/bjoc.15.248

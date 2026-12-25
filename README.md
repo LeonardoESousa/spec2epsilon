@@ -30,7 +30,7 @@ The application will open in your browser.
 
 For calibration, upload just solvent names and fluorescence peaks. This works
 in both the dashboard and `spec2epsilon.analysis`. Download a template from
-Results or the full reference table in **Solvent atlas → Data & constants**.
+Characterization or the full reference table in **Solvent atlas → Data & constants**.
 
 ```csv
 Solvent,Probe
@@ -111,7 +111,9 @@ Series with fewer than three usable training points are skipped. Unscorable
 folds are blank. A positive signed error is bluer than predicted. The median
 of per-series MAEs weights series equally. Source groups can share measurements,
 including FR0 and Pro/Prodan, so the counts do not measure independence.
-The benchmark does not validate inverse ε estimates or select solvent exclusions.
+See the [browser dashboard](dashboard/README.md) for paired inverse-response
+validation, calibration defaults, parameter sensitivity and the denominator
+scan. Reference emission fits include all eligible solvents by default.
 
 For a complete set of held-out predictions, Q² = 1 − PRESS/SST, where SST
 uses the full training mean. The emission reliability labels are heuristic
@@ -148,7 +150,38 @@ N01 is the earlier project transcription of nine solution maxima from
 [Samsonova et al., Optics and Spectroscopy 116, 72–76 (2014)](https://doi.org/10.1134/S0030400X14010196).
 The original project constants are retained for comparison. The DMPA label
 is unresolved, so this row is excluded in both modes. Ethanol and water
-are included by default. Assess hydrogen bonding using the test-only control.
+are retained for diagnostics and initially unchecked for characterization.
+
+### Additional literature series
+
+[The literature table](spec2epsilon/data/literature_v1.csv) records the source
+DOI and table on every row. It contains 86 primary solution measurements,
+84 eligible for reference analysis. A secondary peak never gets a second vote.
+
+- L01, [J. Org. Chem., Table 1](https://doi.org/10.1021/jo0616660).
+  PRODAN, compound 12 and Anthradan (13), 12 solvents each. PRODAN entries
+  are compiled from its references [2](https://doi.org/10.1021/bi00581a025),
+  [23](https://doi.org/10.1111/j.1751-1097.1993.tb04921.x) and
+  [3d](https://doi.org/10.1021/jp036013r), tracked by original_doi.
+  The 480 nm entry uses 2-propanol per footnote d despite the row heading
+  1-propanol. Compounds 12 and 13 use 1-propanol. Treat the compilation as one group. Some probes recur in
+  the DTU collection. The table gives polarity functions, so the atlas
+  supplies ε and nᵣ.
+- L02, [Sabek et al., RSC Advances, Table 1](https://doi.org/10.1039/D0RA08433F).
+  MOT and DMAT, 16 solvents each. Store first-listed maxima with parenthetical
+  peaks in secondary_nm. Archive aqueous rows because of multiple bands and
+  biexponential decays. Reference constants are used. The article is
+  [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).
+- L03, [RSC Advances, Table 4](https://doi.org/10.1039/C9RA01275C).
+  Compound 2, eight solutions. Use the article ε and reference nᵣ in source mode.
+- L04, [Beilstein J. Org. Chem., Table 1](https://doi.org/10.3762/bjoc.15.248).
+  Nile Red, ten solvents. Convert the fluorescence wavenumber to nm by
+  10⁷/ν and retain the original value alongside article ε and nᵣ. The hexane
+  entry uses the reported midpoint of vibronic maxima. Keep this series
+  separate from N01.
+
+These entries are numerical transcriptions. Refer to the linked publications
+for experimental conditions, attribution and original data terms.
 
 ### Solvent references
 
@@ -159,6 +192,8 @@ the DMSO correction. The compilation provides a URL rather than a DOI.
 For triacetin use ε = 7.2 at 20 °C from Dean’s Handbook of Organic Chemistry,
 2nd ed., Table 4.10, and the project value 1.430 within the
 [reported nD20 range 1.429–1.432](https://www.sigmaaldrich.com/US/en/product/sial/74103).
+For 1,2-propanediol use [ε = 32.0](https://doi.org/10.3390/membranes12121236)
+with ε temperature unspecified here and [n = 1.432 at 20 °C](https://www.merckmillipore.com/deepweb/assets/sigmaaldrich/product/documents/613/186/p1009pis.pdf).
 Hexane and dioxane refer to n-hexane and 1,4-dioxane. These defaults do
 not establish the experimental conditions of the peak measurements.
 Prefer measured constants for other temperatures or compositions.
@@ -170,6 +205,6 @@ as dtu_v1.csv. Assign globally unique series IDs per source, probe and band.
 Include citation, license, experimental conditions and transformations here.
 Use a DOI in source, nm or eV in unit, and a single peak per series and solvent.
 Check for overlap with earlier collections. Keep only one active version of
-each collection. Register new solvent aliases and constants in solvents.csv,
+each collection. Classify new solvents in the protic column. Register aliases and constants in solvents.csv,
 document the source and version any change to existing working values.
 Run `python -m unittest discover -s tests` and inspect the atlas before release.

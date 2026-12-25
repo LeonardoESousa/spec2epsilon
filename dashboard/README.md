@@ -20,6 +20,68 @@ Commit docs/index.html with the data updates. Pages will serve the revised snaps
 
 Connect the GitHub branch to a Render Web Service. Use the repository root and Python 3.12. Build with `pip install -r dashboard/requirements.txt` and start with `uvicorn dashboard.server:app --host 0.0.0.0 --port $PORT`. For local use run `python -m uvicorn dashboard.server:app` and visit http://127.0.0.1:8000/. The service serves the same interface, rebuilds the reference results at startup and computes user fits using the package benchmark. It sends selected solvent names and energies to POST /fit. The application does not save submitted data or add them to the atlas. Use the standalone file for private measurements.
 
-## Evidence
+## Calibration and recommendation rules
 
-An exclusion is evaluated on the same other solvents with and without the candidate in training. Each fold requires three remaining training solvents. Predicting a candidate poorly does not establish that it hurts predictions elsewhere. Series MAE reductions are aggregated by median within each source group and then across groups. The exploratory rule suggests testing omission with at least five groups, positive gains in at least 80% and a median gain of at least 5 meV. It never silently removes data. Multiple series can be correlated and the collection is selected. This screen is not independent validation or a test of inverse dielectric inference.
+Characterization in the browser and Streamlit starts with literature-based
+recommendations. Users can restore individual points. The sensitivity table
+shows how adding one unchecked solvent or removing one checked solvent changes
+χ and E_vac. A refit requires at least three remaining points. Uploaded data
+never enter the published reference set. The Python analysis API continues
+to respect the supplied data and ignore_list without silently filtering them.
+
+The atlas retains eligible protic measurements to assess the model. Protic
+solvents start unchecked because the electrostatic model omits specific
+hydrogen bonding. This physical rule applies even to unmeasured reference
+solvents. For an aprotic candidate, start from aprotic measurements only.
+For one protic candidate, add just that solvent to the same aprotic set.
+The joint comparison adds all protic solvents at once.
+
+For each eligible series, hold out every remaining solvent in turn and
+refit with and without the candidate, requiring three distinct remaining
+training solvents. Infer α₁ = [(E_vac − E)/χ + α₁(nᵣ²)]/2 without clipping.
+A singular fold or |χ| ≤ 1e−10 eV invalidates the pair for the series.
+Compute mean absolute error against the known (ε − 1)/(ε + 1). Subtract
+the reduced MAE from the full MAE, then take medians within each DOI group
+and across groups. The separate emission column uses the same folds.
+
+An empirical exclusion requires at least three groups, at least two thirds
+with positive gains and a median gain strictly above 0.005. Fewer groups
+mean limited data. Review flags a positive gain or two-thirds wins below
+the full threshold. Other candidates remain selected. These are exploratory
+rules. Evidence from multiple papers or related compounds may overlap.
+
+## Shared response denominator
+
+The Denominator tab profiles αₙ(z) = (z − 1)/(z + n) in both the static
+and optical terms. For every candidate and each held-out point it estimates
+a separate intercept and slope for that series on the remaining solvents.
+A series needs four distinct solvents. To keep the inverse score comparable
+across candidates, convert the inferred t = αₙ(ε) to
+α₁ = (1 + n)t / [2 + (n − 1)t]. No physical clipping is applied. The
+outside column counts t outside [0, 1). This check does not impose ε ≥ nᵣ².
+Near singular inversions can yield extreme errors. The scan covers 0 to
+10 by 0.01 and 10 to 50 by 0.1. The fitted n is dimensionless and distinct
+from nᵣ. Production fits keep n = 1.
+
+Each objective averages absolute errors over solvents, then equally over
+series within DOI groups, then equally over groups. For nested validation
+select n without the test group and evaluate its within-series solvent
+holdouts. This tests transfer of the shared parameter conditional on the
+chosen solvent filter. It does not validate the filter itself. The 2.5th
+and 97.5th percentiles of 2,000 source-group bootstrap optima indicate
+sensitivity to this collection. The bootstrap treats source groups as
+independent, which is approximate when measurements recur.
+
+Reproduce the recommended scan from the repository root with
+
+```python
+from spec2epsilon.atlas import benchmark
+from spec2epsilon.advice import exclusions, recommendations
+from spec2epsilon.denominator import profile
+
+_, points = benchmark()
+report = recommendations(points)
+sample = points[~points.solvent.isin(exclusions(report))]
+summary, curve, folds = profile(sample)
+print(summary)
+```

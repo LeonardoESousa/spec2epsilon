@@ -10,14 +10,45 @@ class AdviceTests(unittest.TestCase):
 
     def test_paired(self):
         d = compare(self.points, ["1,4-Dioxane"])
-        self.assertEqual((len(d), int((d.gain > 0).sum())), (12, 2))
+        self.assertEqual((len(d), int((d.gain_meV > 0).sum())), (12, 2))
         p = compare(self.points, ["Ethanol", "Water"])
         self.assertEqual(len(p), 1)
-        self.assertAlmostEqual(p.before.iloc[0], 43.76, places=2)
-        self.assertAlmostEqual(p.after.iloc[0], 44.66, places=2)
+        self.assertAlmostEqual(p.before.iloc[0], 0.101828, places=5)
+        self.assertAlmostEqual(p.after.iloc[0], 0.135077, places=5)
 
     def test_group_votes(self):
         a = recommendations(self.points).set_index("name")
-        self.assertEqual(a.loc["All protic", "decision"], "Limited data")
+        self.assertEqual(a.loc["All protic", "decision"], "Exclude · protic")
         self.assertEqual(a.loc["1,4-Dioxane", "sources"], 5)
-        self.assertEqual(a.loc["1,4-Dioxane", "wins"], 2)
+        self.assertEqual(a.loc["1,4-Dioxane", "wins"], 5)
+
+    def test_expanded(self):
+        from spec2epsilon.advice import default_selection
+        f, p = benchmark()
+        new = p[p.collection == "literature_v1"]
+        self.assertEqual((len(new), new.source.nunique(), new.series.nunique()), (84, 4, 7))
+        report = recommendations(p)
+        d = report.set_index("name").loc["1,4-Dioxane"]
+        self.assertGreaterEqual(d.wins, 7)
+        self.assertEqual(default_selection(["Diox", "IPA", "Tol", "MeOH", "EtOH", "H2O", "Custom"],
+                                           report), ["Tol", "Custom"])
+
+    def test_profile(self):
+        import numpy as np
+        from spec2epsilon.denominator import losses, profile
+        from spec2epsilon.advice import exclusions
+        points = self.points.copy()
+        p = points[~points.solvent.isin(exclusions(recommendations(points)))]
+        g = p[p.series == "D03 · 1-Mes"]
+        inv = []
+        for i, t in g.iterrows():
+            train = g.drop(i)
+            chi, intercept = np.polyfit(-train.x, train.energy, 1)
+            inv.append(abs((intercept-t.energy)/chi-t.x)/2)
+        self.assertAlmostEqual(losses(g, np.array([1.]))[0,0], np.mean(inv))
+        e, opt = p.epsilon, p.nr**2
+        synthetic = p.assign(energy=3-.5*(2*(e-1)/(e+2)-(opt-1)/(opt+2)))
+        result, _, folds = profile(synthetic, [0.5, 1., 2., 3.])
+        for key in ["alpha", "emission"]:
+            self.assertEqual(result[key]["n"], 2.)
+            self.assertAlmostEqual(result[key]["nested"], 0., places=7)

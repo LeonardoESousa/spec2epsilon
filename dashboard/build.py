@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 from spec2epsilon.atlas import benchmark, published, solvent_stats, solvents
-from spec2epsilon.advice import recommendations
+from spec2epsilon.advice import recommendations, exclusions
+from spec2epsilon.denominator import profile
 
 ROOT = Path(__file__).resolve().parent
 
@@ -15,7 +16,17 @@ def render(server=False):
     runs = []
     for standard in (True, False):
         f, p = benchmark(standard)
-        runs.append(dict(f=records(f), p=records(p), advice=records(recommendations(p)),
+        report = recommendations(p)
+        omit = exclusions(report)
+        profiles = []
+        protic = set(solvents().query("protic").Solvent)
+        for label, drop in [("Recommended calibration", omit), ("All aprotic", protic),
+                            ("All eligible peaks", set())]:
+            stats, curve, folds = profile(p[~p.solvent.isin(drop)])
+            profiles.append(dict(label=label, stats=stats, folds=records(folds),
+                                 curve=curve.round(8).values.tolist()))
+        runs.append(dict(f=records(f), p=records(p), advice=records(report),
+                         omit=sorted(omit), profiles=profiles,
                          stats=[records(solvent_stats(a).reset_index()) for a in (p, p[~p.extrapolation])],
                          metrics=[len(f), len(p), round(f.R2.median(), 3),
                                   round(f.Q2.median(), 3), round(f.MAE_meV.median(), 1)]))

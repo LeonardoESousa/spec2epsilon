@@ -1,51 +1,100 @@
-"""Paired leave-one-solvent-out comparison on unchanged prediction targets."""
+"""Matched prediction targets for inverse dielectric and emission validation."""
 import numpy as np
 import pandas as pd
+from .atlas import solvents, _lookup
 
 
 def compare(points, omit):
+    """Positive gains mean smaller errors on the same other solvents."""
     rows = []
     for series, g in points.groupby("series"):
         remove = g.solvent.isin(omit).to_numpy()
         if not remove.any() or (~remove).sum() < 4:
             continue
         x, y = g.x.to_numpy(), g.energy.to_numpy()
-        design = np.column_stack([np.ones(len(g)), x])
+        design = np.column_stack([np.ones(len(g)), -x])
+
+        def error(mask, i):
+            if np.ptp(x[mask]) < 1e-10:
+                return np.nan, np.nan
+            e, chi = np.linalg.lstsq(design[mask], y[mask], rcond=None)[0]
+            residual = abs(y[i] - e + chi*x[i])
+            # x = 2 alpha_st - alpha_opt. Compare without clipping.
+            return residual/(2*abs(chi)) if abs(chi) > 1e-10 else np.nan, 1000*residual
+
         pairs = []
         for i in np.flatnonzero(~remove):
             full = np.arange(len(g)) != i
-            reduced = full & ~remove
-            if np.ptp(x[reduced]) < 1e-10:
-                continue
-            def error(mask):
-                beta = np.linalg.lstsq(design[mask], y[mask], rcond=None)[0]
-                return abs(y[i] - design[i] @ beta)*1000
-            pairs.append((error(full), error(reduced)))
-        if len(pairs) == (~remove).sum():
-            before, after = np.mean(pairs, axis=0)
-            rows.append((series, g.source.iloc[0], before, after, before-after))
-    return pd.DataFrame(rows, columns=["series","source","before","after","gain"])
-
-
-def advice(points, protic):
-    rows = []
-    for name in sorted(points.solvent.unique()) + ["All protic"]:
-        omit = protic if name == "All protic" else [name]
-        paired = compare(points, omit)
-        groups = paired.groupby("source").gain.median()
-        rows.append(dict(name=name, series=len(paired), sources=len(groups),
-                         wins=int((groups>0).sum()), gain=groups.median(),
-                         before=paired.before.median(), after=paired.after.median()))
-    return pd.DataFrame(rows).sort_values("gain", ascending=False)
+            pairs.append((*error(full, i), *error(full & ~remove, i)))
+        if np.isfinite(pairs).all():
+            before, em, after, reduced = np.mean(pairs, axis=0)
+            rows.append((series, g.source.iloc[0], before, after, before-after, em-reduced))
+    return pd.DataFrame(rows, columns=["series", "source", "before", "after", "gain", "gain_meV"])
 
 
 def recommendations(points):
-    from .atlas import solvents
     refs = solvents()
     if not refs.protic.isin([True, False]).all():
         raise ValueError("Classify each reference solvent as protic or aprotic")
-    result = advice(points, refs.loc[refs.protic, "Solvent"].tolist())
-    result["decision"] = np.select(
-        [result.sources < 5, (result.gain >= 5) & (result.wins >= .8 * result.sources)],
-        ["Limited data", "Test omission"], default="Retain")
-    return result
+    protic = set(refs.loc[refs.protic, "Solvent"])
+    aprotic = points[~points.solvent.isin(protic)]
+    rows = []
+    for name in sorted(points.solvent.unique()) + ["All protic"]:
+        physical = name in protic or name == "All protic"
+        if physical:
+            data = points if name == "All protic" else points.loc[
+                ~points.solvent.isin(protic) | (points.solvent == name)]
+        else:
+            data = aprotic
+        paired = compare(data, protic if name == "All protic" else [name])
+        grouped = paired.groupby("source")[["gain", "gain_meV"]].median()
+        count = len(grouped)
+        wins = int((grouped.gain > 0).sum())
+        gain = grouped.gain.median()
+        if physical:
+            decision = "Exclude · protic"
+        elif count < 3:
+            decision = "Limited data"
+        elif wins * 3 >= 2 * count and gain > .005:
+            decision = "Exclude · empirical"
+        elif gain > 0 or wins * 3 >= 2 * count:
+            decision = "Review"
+        else:
+            decision = "Retain"
+        rows.append(dict(name=name, series=len(paired), sources=count, wins=wins,
+                         gain=gain, gain_meV=grouped.gain_meV.median(),
+                         before=paired.before.median(), after=paired.after.median(),
+                         decision=decision))
+    return pd.DataFrame(rows).sort_values("gain", ascending=False)
+
+
+def exclusions(report):
+    """Include protic reference solvents even without published examples."""
+    refs = solvents()
+    return set(refs.loc[refs.protic, "Solvent"]) | set(
+        report.loc[report.decision == "Exclude · empirical", "name"])
+
+
+def default_selection(labels, report):
+    lookup, omit = _lookup(), exclusions(report)
+    return [s for s in labels if lookup.get(str(s).strip().casefold(), (s,))[0] not in omit]
+
+
+def sensitivity(x, energy, labels, selected):
+    """Signed parameter changes when toggling one point in a calibration."""
+    x, y, selected = np.asarray(x), np.asarray(energy), np.asarray(selected, dtype=bool)
+
+    def fit(mask):
+        if mask.sum() < 3 or np.ptp(x[mask]) < 1e-10:
+            return np.full(2, np.nan)
+        return np.linalg.lstsq(np.column_stack([np.ones(mask.sum()), -x[mask]]),
+                               y[mask], rcond=None)[0]
+    base = fit(selected)
+    rows = []
+    for i, label in enumerate(labels):
+        change = selected.copy()
+        change[i] = not change[i]
+        e, chi = 1000*(fit(change)-base)
+        rows.append(dict(solvent=label, action="Remove" if selected[i] else "Add",
+                         delta_Evac_meV=e, delta_chi_meV=chi))
+    return pd.DataFrame(rows)

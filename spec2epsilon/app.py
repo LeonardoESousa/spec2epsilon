@@ -1,7 +1,9 @@
 # streamlit_app.py
 # ---
 # Streamlit + Plotly app for spec2epsilon
-from spec2epsilon.atlas_view import GUIDE, render_atlas
+from spec2epsilon.atlas_view import GUIDE, render_atlas, diagnostics
+from spec2epsilon.advice import default_selection, sensitivity
+from spec2epsilon.atlas import published
 from spec2epsilon.atlas import standardize, reliability
 # - LaTeX labels via global MathJax v2 injection
 # - Modebar download tuned for decent publication defaults
@@ -48,7 +50,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-TAB_RES, TAB_DATA, TAB_ATLAS = st.tabs(["Results", "Data", "Solvent atlas"])
+TAB_RES, TAB_DATA, TAB_ATLAS = st.tabs(["Characterization", "Data", "Solvent atlas"])
 with TAB_ATLAS:
     render_atlas()
 
@@ -64,7 +66,7 @@ uploaded = TAB_RES.file_uploader(
     help="Omit epsilon and nr for lookup. An explicit blank epsilon marks a target. Supply nr for unknown media.",
 )
 if not uploaded:
-    TAB_DATA.info("Upload a CSV in Results to view or edit solvent constants.")
+    TAB_DATA.info("Upload a CSV in Characterization to view or edit solvent constants.")
     st.stop()
 
 
@@ -294,10 +296,16 @@ with TAB_RES:
     ])
     
     with st.expander("Solvent Selection", expanded=True):
+        report = diagnostics(published(), True)[0]
+        defaults = default_selection(finite_epsilon_solvents, report)
+        skipped = sorted(set(finite_epsilon_solvents) - set(defaults))
+        if skipped:
+            st.caption("Default exclusions (protic or empirical) · " + ", ".join(skipped) +
+                       ". Select a solvent to restore it.")
         selected_solvents = st.multiselect(
             "Solvents",
             options=finite_epsilon_solvents,
-            default=finite_epsilon_solvents,
+            default=defaults,
             key="global_solvents",
         )
     
@@ -316,6 +324,7 @@ with TAB_RES:
 
     fits: Dict[str, Tuple[Tuple[float, float], np.ndarray]] = {}
     fit_export_entries: List[Dict[str, object]] = []
+    influence = []
     stats_rows: List[List[str]] = []
     inference_tables: Dict[str, pd.DataFrame] = {}
 
@@ -363,6 +372,11 @@ with TAB_RES:
             if np.ptp(2*alphas_st - alphas_opt) < 1e-10:
                 st.warning(f"{molecule} needs a wider solvent range.")
                 continue
+            pool = df.dropna(subset=["epsilon", "nr", molecule])
+            eps, n2 = pool.epsilon, pool.nr**2
+            influence.append(sensitivity(2*(eps-1)/(eps+1)-(n2-1)/(n2+1),
+                pool[molecule], pool.Solvent, pool.Solvent.isin(allowed_solvents)
+                ).assign(file=df.name, molecule=molecule))
             opt, cov = visualization.characterize((alphas_st, alphas_opt), emission_fit)
             chi, e_vac = opt
             fits[molecule] = (opt, cov)
@@ -557,6 +571,10 @@ with TAB_RES:
         stats_df = pd.DataFrame(stats_rows, columns=["File", "Molecule", "E_vac (eV)", "χ (eV)", "R²", "Emission reliability", "Q²", "CV MAE (meV)"])
         st.caption(GUIDE)
         st.dataframe(stats_df, width='stretch')
+        with st.expander("Solvent sensitivity"):
+            st.caption("Parameter changes in meV after toggling each solvent individually. "
+                       "A refit needs at least three points.")
+            st.dataframe(pd.concat(influence, ignore_index=True), hide_index=True)
 
         export_payload = {
             "schema_version": 1,

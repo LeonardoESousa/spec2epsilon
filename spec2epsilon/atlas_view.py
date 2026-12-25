@@ -4,6 +4,18 @@ import streamlit as st
 
 from spec2epsilon.atlas import benchmark, published, solvent_stats, solvents
 
+from spec2epsilon.advice import recommendations, exclusions
+from spec2epsilon.denominator import profile
+
+
+@st.cache_data(show_spinner=False)
+def diagnostics(raw, standard):
+    points = benchmark(standard=standard, data=raw)[1]
+    report = recommendations(points)
+    stats, curve, _ = profile(points[~points.solvent.isin(exclusions(report))])
+    return report, stats, curve
+
+
 GUIDE = ("Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, "
          "weak below 0.50. These are screening thresholds. A flat response or fewer than four "
          "usable solvents cannot be rated. Check χ and its uncertainty before inferring ε.")
@@ -20,7 +32,21 @@ def render_atlas():
     st.markdown("How well does each probe predict fluorescence in a solvent left out of the fit?")
     raw = published()
     left, right = st.columns(2)
-    standard = left.radio("Solvent constants", ["Literature defaults", "As deposited"], horizontal=True) == "Literature defaults"
+    standard = left.radio("Solvent constants", ["Literature defaults", "Source constants where available"], horizontal=True) == "Literature defaults"
+    report, stats_n, curve = diagnostics(raw, standard)
+    with st.expander("Solvent recommendations"):
+        st.caption("Protic solvents are excluded on physical grounds. Other exclusions require "
+                   "at least three source groups, two-thirds wins and median paired gain above "
+                   "0.005 in absolute dielectric response error. Positive gains favor omission. "
+                   "Test-only selections below do not change this comparison.")
+        st.dataframe(report, hide_index=True)
+    with st.expander("Response denominator"):
+        st.caption("Same n in both terms. Recommended solvents only. Test error is evaluated "
+                   "by leaving out each source group during tuning. Calibration uses n = 1.")
+        st.dataframe([dict(metric=k, best_n=v["n"], fixed=v["baseline"], nested=v["nested"])
+                      for k,v in stats_n.items() if isinstance(v, dict)], hide_index=True)
+        st.line_chart(curve.loc[curve.n <= 4].set_index("n")["alpha"])
+        _download("Download scan", curve, "denominator.csv")
     omit = right.multiselect("Test only (exclude from calibration)", sorted(solvents().Solvent))
     try:
         fits, points = benchmark(standard, omit, raw)
@@ -114,5 +140,7 @@ def render_atlas():
         st.markdown("Nile Red from [Samsonova et al.](https://doi.org/10.1134/S0030400X14010196). "
                     "DMPA is archived only pending solvent identification. Protic solvents can "
                     "introduce specific interactions. Use the test-only selector to assess them.")
+        st.caption("L01–L04 add seven literature series. Open Probe fits for DOI links. "
+                   "The two L02 aqueous peaks are archived separately due to band ambiguity.")
         st.dataframe(raw, hide_index=True, width="stretch")
         _download("Download published peaks", raw, "published.csv")
