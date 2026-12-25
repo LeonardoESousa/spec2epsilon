@@ -11,7 +11,7 @@ class AtlasTests(unittest.TestCase):
     def test_films_and_projects(self):
         raw = published()
         films = raw[raw.host.notna()]
-        self.assertEqual(len(films), 12)
+        self.assertEqual(len(films), 36)
         self.assertTrue(films.epsilon.isna().all())
         self.assertEqual(set(films[films.host == "PS"].probe), {"1-Mes", "DCM2"})
         projects = raw[raw.collection == "recent_projects_v1"]

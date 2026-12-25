@@ -10,7 +10,7 @@
 
 [Bueno, Fernando Teixeira, Pedro Henrique de Oliveira Neto, and Leonardo Evaristo de Sousa. "Determining Static Dielectric Constants from Fluorescence Spectra." The Journal of Physical Chemistry Letters (2026).](https://doi.org/10.1021/acs.jpclett.5c03806)
 
-Open [the standalone HTML](docs/index.html) in a browser after downloading it.
+Use [the GitHub Pages dashboard](https://leonardoesousa.github.io/spec2epsilon/) or open [the standalone HTML](docs/index.html) in a browser after downloading it.
 The [dashboard guide](dashboard/README.md) covers film ε prediction,
 physical and data-driven exclusions, and the denominator scan over [0, 1].
 
@@ -169,6 +169,30 @@ with [loading reported by the authors](https://www.rle.mit.edu/media/pr146/pr146
 Only 0% CA shares the PS group. Deposited DCM2 energies are retained even
 where the rounded article endpoints differ. Original film DOI is stored
 separately from solution calibration provenance.
+
+### Recovered solution and host data
+
+[Additional measurements](spec2epsilon/data/recovered_v1.csv) retain the
+existing solution series identifiers. A blank ε is a target. Film rows
+carry the film DOI, which can differ from the calibration DOI.
+
+- [D10 supplement, Table S1](https://doi.org/10.1021/jz9003685.s001).
+  Prodan (Pro), FR0 and FR8 in ethanol, methanol and water. Keep the
+  unusual FR8 water maximum of 472 nm flagged for review. Reference constants
+  come from the atlas. Do not copy these rows into other Prodan series.
+- [Nile Red, Table 3](https://doi.org/10.3762/bjoc.15.248). Six PMMA films,
+  two molar masses and three casting solvents, excited at 500 nm. Convert
+  reported wavenumbers to nm as 10⁷/ν. Use the paper's assumed nᵣ = 1.49.
+- [NBN derivatives, Table 2](https://doi.org/10.1039/d6sc06593g).
+  Prompt fluorescence only, 1 wt% in Zeonex and 10 wt% in DPEPO. Zeonex
+  uses the deposited 1-Mes index assumption. Supply nᵣ for DPEPO to test
+  a scenario. At most three usable solution points per calibration.
+- [DCJTB, abstract and conclusions](https://doi.org/10.1016/j.solener.2015.03.012).
+  PMMA luminescent solar concentrators L3 and L5. These are comparison
+  samples with a different preparation from the spin-coated films. Dye
+  mass in mg is not a mass fraction. Assume nᵣ = 1.49 as in the Nile Red
+  study. Compare the host estimate without DCJTB before transferring it
+  to a thin film.
 
 ### Recent projects
 

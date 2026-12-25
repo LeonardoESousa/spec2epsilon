@@ -142,5 +142,5 @@ def render_atlas():
                     "introduce specific interactions. Use the test-only selector to assess them.")
         st.caption("L01–L13 record additional literature series. Open Probe fits for DOI links. "
                    "See exclude_reason for ambiguous bands and mixtures.")
-        st.dataframe(raw.astype({"source_table": "string"}), hide_index=True, width="stretch")
+        st.dataframe(raw.astype({"source_table": "string", "plqy_percent_reported": "string"}), hide_index=True, width="stretch")
         _download("Download published peaks", raw, "published.csv")

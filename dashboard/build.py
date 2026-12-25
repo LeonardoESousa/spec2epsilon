@@ -36,7 +36,8 @@ def render(server=False):
                                   round(f.Q2.median(), 3), round(f.MAE_meV.median(), 1)]))
     data = json.dumps([runs, records(solvents()), packed(published())], ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "template.html").read_text(encoding="utf8")
-    return template.replace("/* FILM_JS */", (ROOT / "films.js").read_text(encoding="utf8")).replace(
+    scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js"))
+    return template.replace("/* FILM_JS */", scripts).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))
 
 

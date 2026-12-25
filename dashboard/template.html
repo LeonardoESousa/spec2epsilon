@@ -19,6 +19,12 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 .caution,#filmError{color:#884306;font-size:14px}.caution{margin:7px 0 0}.why{margin:8px 0;padding:10px;border-left:3px solid #087f75;background:#eef7f6}
 .why.data{background:#eef3fb;border-color:#416a9d}.why strong{font-size:15px}
 @media(max-width:890px){.filmInputs{grid-template-columns:1fr 1fr 1fr auto}.filmInputs label:first-child{grid-row:1;grid-column:1/4}.filmInputs button{grid-row:1;grid-column:4}.filmInputs label:last-of-type{grid-column:3/5}.filmStats strong{width:100%}.filmStats{gap:4px 12px}.filmActions button{padding:7px}.filmActions{gap:6px}}
+.tip{min-height:44px;background:transparent;color:inherit;text-decoration:underline dotted;text-underline-offset:4px;padding:5px 7px;border:0;white-space:normal;text-align:left}
+.tip:hover,.tip:focus-visible{background:#e5eee9;color:#12383c}
+#helpBox{width:min(90vw,410px);max-height:85dvh;border:0;border-radius:16px;padding:22px;color:#142f40}
+#helpBox::backdrop{background:#102e3c88}#helpBox button{min-height:44px;width:100%}
+.weight{display:grid;grid-template-columns:1fr 1fr 60px;align-items:center;gap:8px;overflow-wrap:anywhere}
+.weight meter{width:100%;height:22px}#fxNr{width:105px}#fxUpload{max-width:100%}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button></nav>
@@ -37,7 +43,7 @@ function csvCell(v){
  return '"'+(typeof v==='string'&&/^\s*[=+@-]/.test(text)?"'":"")+text.replaceAll('"','""')+'"'
 }
 function csv(rows,name){let cols=Object.keys(rows[0]),s=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(row=>row.map(csvCell).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function table(head,rows,help=false){return '<div class="scroll"><table><thead><tr>'+head.map(c=>'<th>'+(help?hint(c):c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+(help?hint(v):esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const backend=API_MODE
 $('mode').textContent=backend?'PYTHON SERVICE':'OFFLINE EDITION'
 let edited=false,request=0,skip=new Set(runs[0].omit)
@@ -82,15 +88,15 @@ function plot(f,p){
 function advice(){
  const a=run.advice,p=a.find(r=>r.name==='All protic')
  const empirical=a.filter(r=>r.decision==='Exclude · empirical').map(r=>r.name)
- panel.innerHTML='<h2>Which solvents belong in the fit?</h2>'+
+ panel.innerHTML='<h2>Which solvents belong in the fit?</h2><p>Tap any underlined label for its rule.</p>'+tips(['Physical','Data-driven','Review','Retain','Limited data','α gain','Wins / groups'])+
  '<div class="why"><strong>Physical exclusions</strong><br>Protic solvents are omitted by the model assumption, regardless of the statistical evidence.</div>'+
  '<div class="why data"><strong>Data-driven exclusions</strong><br>'+esc(empirical.join(', ')||'None')+'. Recomputed from the atlas on each rebuild. You can override either category.</div>'+
  '<p><strong>Physical limitation</strong> · Specific hydrogen bonding can shift emission independently of bulk polarity. The model omits this contribution. Removing all protics improved dielectric predictions in '+p.wins+' of '+p.sources+' source groups across '+p.series+' eligible series.</p>'+
  '<p><strong>Empirical test</strong> · Positive gain means lower mean absolute error in αₛₜ = (ε − 1)/(ε + 1) for the same other solvents. Emission gain is reported separately in meV.</p>'+
  '<h2>Protic solvents under the same test</h2><p>First exclude '+esc(empirical.join(', ')||'no aprotic solvents')+' from both fits. Test one protic at a time, then all together. The final columns show the original comparison with every aprotic included. A physical default can differ from the evidence.</p>'+
- table(['Candidate','Evidence','Wins / groups','α gain','All aprotics · wins','All aprotics · gain'],a.filter(r=>r.decision==='Exclude · protic').map(r=>[r.name,r.evidence,r.wins+' / '+r.sources,fmt(r.gain,5),r.with_all_wins+' / '+r.with_all_sources,fmt(r.with_all_gain,5)]))+
+ table(['Candidate','Evidence','Wins / groups','α gain','All aprotics · wins','All aprotics · gain'],a.filter(r=>r.decision==='Exclude · protic').map(r=>[r.name,r.evidence,r.wins+' / '+r.sources,fmt(r.gain,5),r.with_all_wins+' / '+r.with_all_sources,fmt(r.with_all_gain,5)]),true)+
  '<h2>Calibration defaults</h2>'+
- table(['Candidate','Advice','α gain','Wins / groups','Series','Emission gain (meV)'],a.map(r=>[r.name,r.decision.replace('Exclude · protic','Physical').replace('Exclude · empirical','Data-driven'),fmt(r.gain,5),r.wins+' / '+r.sources,r.series,fmt(r.gain_meV,2)]))+
+ table(['Candidate','Advice','α gain','Wins / groups','Series','Emission gain (meV)'],a.map(r=>[r.name,r.decision.replace('Exclude · protic','Physical').replace('Exclude · empirical','Data-driven'),fmt(r.gain,5),r.wins+' / '+r.sources,r.series,fmt(r.gain_meV,2)]),true)+
  '<details><summary>Selection rule and coverage</summary><p>Each series needs four remaining aprotic targets. For each target, fit with and without the candidate, excluding the target both times. Compare absolute errors without clipping. Other protics are always omitted. Gain is the median paired MAE reduction within a DOI group, then the median across groups.</p><p>Empirical exclusion requires ≥3 source groups, ≥⅔ wins and gain above 0.005. Smaller samples are marked limited. Review indicates some positive evidence below threshold. Only exclusions start unchecked. Characterization uses literature constants.</p></details><br>'+
  '<button onclick="csv(run.advice, &quot;recommendations&quot;)">Download comparison</button>'
 }
@@ -134,6 +140,7 @@ function effects(all,p,f){
  }))
 }
 /* FILM_JS */
+installTips()
 function upload(){
  panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Paste solvent names and peaks for one probe. Use at least three selected solvents. Values above 100 are read as nm, others as eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
  $('combined').onclick=()=>csv(combinedExample(['1-Mes']),'solution_and_films');$('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}

@@ -8,6 +8,7 @@ from pathlib import Path
 class FilmTests(unittest.TestCase):
     def test_inverse_and_csv(self):
         src = Path(__file__).resolve().parents[1] / "dashboard" / "films.js"
+        evidence = src.with_name("evidence.js")
         test = r"""
 const assert = require('node:assert/strict')
 const sum = (p, fn) => p.reduce((a, r) => a + fn(r), 0)
@@ -32,5 +33,14 @@ assert.ok(Math.abs(r.epsilon-4)<1e-12)
 assert.equal(r.p16,r.p84)
 assert.equal(predictFilm(pairs,3,1.5).accepted,0)
 assert.equal(predictFilm(pairs,1,1.5).epsilon,null)
+const record=(probe,alpha,alpha_error)=>({probe,alpha,alpha_error,nr:1.4,accepted:9900})
+const a=record("A",.5,.04), b=record("B",.55,.08)
+const pooled=consensus([a,b])
+assert.ok(Math.abs(pooled.value-(1.51/.49))<1e-10)
+assert.ok(Math.abs(a.weight_pct-80)<1e-8)
+assert.equal(consensus([a,{...a},b]).value,pooled.value)
+assert.equal(consensus([a,{...b,weak:true}]).probes.length,1)
+assert.ok(consensus([a,record("C",.85,.02)]).conflict)
+assert.equal(consensus([record("A",.1,.03),record("B",.2,.03)]).value,null)
 """
-        subprocess.run(["node", "-e", src.read_text(encoding="utf8") + test], check=True)
+        subprocess.run(["node", "-e", src.read_text(encoding="utf8") + "\n" + evidence.read_text(encoding="utf8") + test], check=True)

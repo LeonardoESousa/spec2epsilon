@@ -113,17 +113,19 @@ function filmPanel(p,f){
     delete film.result
     const nr=Number(film.nr),v=Number(film.peak)
     if(!Number.isFinite(v)||!Number.isFinite(nr)||v<=0||nr<1){result.textContent='Enter a positive peak and nᵣ ≥ 1.';return}
-    if(!(f.chi>1e-10)){result.textContent='Cannot infer ε from a flat or negative susceptibility.';return}
+    if(!(f.chi>1e-10)){result.innerHTML=hint('Nonpositive χ');return}
     const energy=film.unit==='nm'?1240/v:v
     const r=predictFilm(pairs,energy,nr)
     film.result=r
     const warnings=[]
-    if(f.chi<=2*slopeSD)warnings.push('χ is poorly resolved.')
-    if(r.rejected_pct>=20)warnings.push('High rejection. Treat this estimate with caution.')
-    if(!r.accepted)warnings.splice(0,warnings.length,'No physical samples. Check the peak, nᵣ and calibration.')
+    if(f.chi<=2*slopeSD)warnings.push('Weak χ')
+    if(r.rejected_pct>=20)warnings.push('High rejection')
+    if(!r.accepted)warnings.splice(0,warnings.length,'No physical samples')
     const x=(f.E_vac-energy)/f.chi
-    if(x<Math.min(...p.map(v=>v.x))||x>Math.max(...p.map(v=>v.x)))warnings.push('Outside the calibration range.')
-    result.innerHTML='<div class="filmStats"><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+(r.accepted?fmt(r.p16,2)+' – '+fmt(r.p84,2):'—')+'</span><span>'+fmt(r.rejected_pct,2)+'% rejected</span></div>'+(warnings.length?'<div class="caution">'+warnings.join(' ')+'</div>':'')
+    if(x<Math.min(...p.map(v=>v.x))||x>Math.max(...p.map(v=>v.x)))warnings.push('Extrapolation')
+    const opt=(nr**2-1)/(nr**2+1)
+    if(x<opt||x+opt>=2)warnings.push('Direct inversion outside physical bounds')
+    result.innerHTML='<div class="filmStats"><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+(r.accepted?fmt(r.p16,2)+' – '+fmt(r.p84,2):'—')+'</span><span>'+fmt(r.rejected_pct,2)+'% rejected</span></div>'+(warnings.length?'<div class="caution">'+tips(warnings)+'</div>':'')
    }
    for(const input of card.querySelectorAll('[data-key]')){
     const key=input.dataset.key
@@ -194,6 +196,8 @@ function filmEstimates(groups,omit){
   const {host,probe,series,peak,unit,nr,probe_wt_pct,film_doi}=t
   const row={host,probe,series,peak,unit,nr,probe_wt_pct,film_doi,solvents:p.length,chi:null,E_vac:null,direct_epsilon:null,
    epsilon:null,p16:null,p84:null,rejected_pct:null,accepted:0,warning:''}
+  Object.assign(row,{sample:t.Solvent||host,dye_mass_mg:t.dye_mass_mg,nr_origin:t.constants_origin||'Input or deposit',alpha:null,alpha_error:null,weak:false})
+  if(!(nr>=1&&Number.isFinite(nr)))return {...row,warning:'Missing nᵣ'+(p.length<3?' · Insufficient calibration':'')}
   if(p.length<3||Math.max(...p.map(r=>r.x))-Math.min(...p.map(r=>r.x))<1e-10)
    return {...row,warning:'Insufficient calibration'}
   const f=fit(p)
@@ -208,7 +212,9 @@ function filmEstimates(groups,omit){
   const w=(x+(nr**2-1)/(nr**2+1))/2
   const direct_epsilon=w<1?(1+w)/(1-w):null
   if(direct_epsilon===null||direct_epsilon<nr**2)warnings.push('Direct inversion outside physical bounds')
-  return {...row,...result,direct_epsilon,chi:f.chi,E_vac:f.E_vac,warning:warnings.join(' · ')}
+  const alpha_error=alphaError(p,f,x)
+  if(!alpha_error)warnings.push('No validation')
+  return {...row,...result,alpha:w,alpha_error,weak:f.chi<=2*slopeSD,direct_epsilon,chi:f.chi,E_vac:f.E_vac,warning:warnings.join(' · ')}
  })
 }
 let privateFilms=[]
@@ -217,29 +223,41 @@ function filmAtlas(){
  panel.innerHTML='<div class="flex"><h2>One host, different probes</h2><button id="fxCSV">Results CSV</button></div>'+
  '<p>Each probe uses its own solution fit. Select a host to compare the inferred ε and central 68% intervals after physical filtering. Direct ε uses the fitted coefficients before filtering. Differences can also reflect loading, preparation, local interactions or the assumed nᵣ.</p>'+
  '<div class="flex"><label>Data <select id="fxSource"><option>Published films</option><option>My CSV</option></select></label><label>Host <select id="fxHost"></select></label><label><input id="fxAll" type="checkbox"> Include all calibration solvents</label></div>'+
- '<div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
+ '<label>Optional common nᵣ <input type="number" step="any" min="1" inputmode="decimal" id="fxNr" placeholder="As listed"></label><p id="fxNote"></p><div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
  '<button id="fxExample">Combined CSV example</button> <input type="file" id="fxUpload" accept=".csv"><div id="fxError" role="alert"></div>'+
- '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. No pooling across probes. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The DTU deposit supplies the film peaks and assumed nᵣ. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
+ '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. The weighted estimate combines direct α values using inverse prediction variance and a random-effects term for between-probe scatter. A value beyond the bounds is withheld. A probe needs at least four calibration solvents, positive holdout slopes, χ above two standard errors and physical samples. The range is approximate and omits shared biases. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The original deposit uses nᵣ = 1.55. PMMA literature additions use 1.49. For NBN, Zeonex uses 1.55 and DPEPO requires a supplied index. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
  const source=$('fxSource'),host=$('fxHost'),out=$('fxResults')
  function redraw(){
   const local=source.selectedIndex===1
   const selected=(local?privateFilms:published).filter(t=>!host.value||host.value===t.host)
   $('fxCSV').disabled=!selected.length
   if(!selected.length){out.textContent='Choose a combined CSV below.';return}
-  const results=filmEstimates(selected,$('fxAll').checked?[]:run.omit)
+  const field=$('fxNr'),index=field.valueAsNumber
+  field.disabled=!host.value
+  if(field.validity.badInput||field.value&&!(index>=1)){$('fxCSV').disabled=true;out.textContent='Supply nᵣ ≥ 1.';return}
+  $('fxNote').textContent=local?'User measurements.':({'PMMA':'Different preparations. Nile Red varies by PMMA grade and casting solvent. DCJTB samples are solar concentrators. The 555 → 561 nm red shift as dye mass rises from 2.08 to 8.33 mg merits a concentration check.','DPEPO':'10 wt% NBN, prompt fluorescence. Enter a film index. Three or fewer solution peaks per probe preclude validated weighting.','Zeonex':'Assumed nᵣ = 1.55. NBN peaks are prompt fluorescence with at most three usable solution points per probe.'}[host.value]||'')
+  const results=filmEstimates(selected.map(t=>host.value&&field.value?{...t,nr:index,constants_origin:'User override'}:t),$('fxAll').checked?[]:run.omit)
+  for(const r of results){
+   const repeats=results.filter(t=>t.host===r.host&&t.probe===r.probe)
+   const loaded=repeats.filter(t=>t.dye_mass_mg>0).sort((a,b)=>a.dye_mass_mg-b.dye_mass_mg)
+   const shift=loaded.length>1&&loaded.at(-1).peak>loaded[0].peak
+   if(repeats.length>1)r.warning=[r.warning,shift?'Loading shift':'Preparation sensitivity'].filter(Boolean).join(' · ')
+  }
+  const summary=host.value?summaryCard(results):''
   const rows=results.filter(r=>r.epsilon!=null)
   const distinct=new Set(rows.map(r=>r.probe)).size
   const spread=Math.max(...rows.map(r=>r.epsilon))-Math.min(...rows.map(r=>r.epsilon))
-  const message=!host.value?'Each composition is separate.':distinct>1?distinct+' probes · range of medians Δε = '+fmt(spread,2):'A comparison requires two different probes with valid estimates.'
-  out.innerHTML='<div class="why data">'+message+'</div>'+results.map(r=>
+  const message=!host.value?'Select a host for weighting. Each composition is separate.':distinct>1?distinct+' probes · spread across filtered film medians Δε = '+fmt(spread,2):'A comparison requires two different probes with valid estimates.'
+  out.innerHTML=summary+'<div class="why data">'+message+'</div>'+results.map(r=>
    '<div class="film"><div class="filmStats"><strong>'+esc(r.host)+' · '+esc(r.probe)+'</strong><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
-   '<div>Direct ε '+fmt(r.direct_epsilon,2)+' · lower bound '+fmt(r.nr**2,3)+'</div>'+
-   '<small>'+r.peak+' '+r.unit+' · nᵣ '+r.nr+' · '+(r.probe_wt_pct!=null?r.probe_wt_pct+' wt% · ':'')+r.solvents+' solvents · '+fmt(r.rejected_pct,2)+'% rejected</small>'+
-   (r.warning?'<div class="caution">'+r.warning+'</div>':'')+'</div>').join('')+
+   '<div>Direct ε '+fmt(r.direct_epsilon,2)+' · lower bound '+fmt(r.nr==null?null:r.nr**2,3)+'</div>'+
+   '<small>'+esc(r.sample)+' · '+fmt(r.peak, r.unit==='nm'?1:3)+' '+r.unit+' · nᵣ '+(r.nr??'—')+' · '+(r.dye_mass_mg?r.dye_mass_mg+' mg · ':'')+(r.probe_wt_pct!=null?r.probe_wt_pct+' wt% · ':'')+r.solvents+' solvents · '+fmt(r.rejected_pct,2)+'% rejected</small>'+
+   (r.warning?'<div class="caution">'+tips(r.warning.split(' · '))+'</div>':'')+'</div>').join('')+
    table(['Probe','Host','χ (eV)','Eᵥₐ꜀ (eV)','Film DOI'],results.map(r=>[r.probe,r.host,fmt(r.chi,3),fmt(r.E_vac,3),r.film_doi||'User data']))
   $('fxCSV').onclick=()=>csv(results,'film_comparison')
  }
  function reload(){
+  $('fxNr').value=''
   const groups=source.selectedIndex?privateFilms:published
   const hosts=[...new Set(groups.map(t=>t.host))]
   host.replaceChildren(new Option('All hosts',''),...hosts.map(h=>new Option(h,h)))
@@ -254,6 +272,7 @@ function filmAtlas(){
   e.target.value=''
  }
  source.onchange=reload
- host.onchange=$('fxAll').onchange=redraw
+ host.onchange=()=>{$('fxNr').value='';redraw()}
+ $('fxNr').oninput=$('fxAll').onchange=redraw
  reload()
 }

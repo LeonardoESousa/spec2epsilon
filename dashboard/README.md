@@ -41,9 +41,38 @@ inverse. Compare direct estimates and rejection rates before interpreting
 the spread of accepted medians. The same host label does not guarantee
 matched loading, morphology, local environment or preparation.
 
+### How the exploratory host estimate works
+
+Select one host. Use the common nᵣ field to test a shared refractive index.
+The default uses the value on each row. Tap an underlined warning or verdict
+for details, or focus it and press Enter. Close with the button or Escape.
+
+1. Work with direct α = [(E_vac − E)/χ + α₁(nᵣ²)]/2 before truncation.
+   Require at least four calibration solvents, positive holdout slopes,
+   χ above two standard errors, some physical draws and finite nonzero
+   prediction error. A direct value below the physical floor can contribute
+   as a noisy observation. Filtering before weighting can bias the estimate.
+2. Use the larger of the held-out α RMSE and the regression prediction
+   standard error s√[1 + 1/N + (x − x̄)²/Sxx] / (2χ), where s is residual
+   standard deviation in eV. This penalizes extrapolation and small slopes.
+3. For each probe use the median α across preparations. Use the largest
+   squared error plus mean squared deviation from that median as variance.
+   Multiple samples sharing a calibration do not add independent votes.
+4. Use inverse variance weights with a DerSimonian–Laird between-probe
+   variance component. Transform the weighted α and ±1 standard error
+   endpoints to ε. Withhold unphysical central results or ranges. Require
+   two distinct eligible probes. At three or more, repeat after dropping
+   each probe. Exported row weights split one probe's share among its rows
+   for display. The estimate itself uses the probe median.
+5. Flag a pair differing by over twice the square root of the sum of their
+   variances. Flag a red shift across the available dye mass endpoints.
+   These are exploratory checks. Related probes can have correlated errors.
+   Neither a disagreement nor a loading trend proves aggregation. Compare
+   spectra, loading series, preparation and independently measured nᵣ.
+
 ## GitHub Pages
 
-In Settings → Pages, select Deploy from a branch, solvent-atlas and /docs, then Save. Only the generated HTML is required. Check the URL displayed in Settings. Peak fitting runs in JavaScript on the device. Python builds the published benchmarks and recommendations ahead of time.
+In Settings → Pages, select Deploy from a branch, gh-pages and / (root), then Save. Only the generated HTML is required. Check the URL displayed in Settings. Peak fitting runs in JavaScript on the device. Python builds the published benchmarks and recommendations ahead of time.
 
 After adding data under spec2epsilon/data, classify each new reference solvent in the protic column. From the repository root run
 
@@ -53,7 +82,7 @@ python -m dashboard.build
 python -m unittest discover -s tests
 ```
 
-Commit docs/index.html with the data updates. Pages will serve the revised snapshot after deployment.
+Commit docs/index.html with the data updates on solvent-atlas. Publish the exact same file as index.html at the root of gh-pages, retaining .nojekyll.
 
 ## Python service
 

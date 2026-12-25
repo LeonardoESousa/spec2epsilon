@@ -34,11 +34,11 @@ class AdviceTests(unittest.TestCase):
         self.assertGreaterEqual(d.wins, 7)
         protic = report[report.decision == "Exclude · protic"].set_index("name")
         self.assertEqual(protic.loc["All protic", "omitted_aprotics"], "1,4-Dioxane")
-        self.assertEqual(protic.loc["Ethanol", "evidence"], "Review")
+        self.assertEqual(protic.loc["Ethanol", "evidence"], "Retain")
         self.assertEqual(protic.loc["Water", "evidence"], "Retain")
         self.assertEqual(protic.loc["1-Butanol", "evidence"], "Limited data")
-        self.assertAlmostEqual(protic.loc["All protic", "gain"], -0.001039, places=5)
-        self.assertAlmostEqual(protic.loc["All protic", "with_all_gain"], -0.002333, places=5)
+        self.assertAlmostEqual(protic.loc["All protic", "gain"], -0.001089, places=5)
+        self.assertAlmostEqual(protic.loc["All protic", "with_all_gain"], 0.001586, places=5)
         self.assertEqual(default_selection(["Diox", "IPA", "Tol", "MeOH", "EtOH", "H2O", "Custom"],
                                            report), ["Tol", "Custom"])
 
