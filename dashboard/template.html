@@ -25,6 +25,16 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 #helpBox::backdrop{background:#102e3c88}#helpBox button{min-height:44px;width:100%}
 .weight{display:grid;grid-template-columns:1fr 1fr 60px;align-items:center;gap:8px;overflow-wrap:anywhere}
 .weight meter{width:100%;height:22px}#fxNr{width:105px}#fxUpload{max-width:100%}
+.fitNumbers{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;font-variant-numeric:tabular-nums;align-items:baseline;margin:8px 0 12px}
+.fitNumbers span{display:inline-block;white-space:nowrap}
+.fitNumbers sub{font-size:.75em;line-height:0}
+.fitStatus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fitStatus .tag{font-weight:600}.fitStatus .weak{background:#ffead9;color:#803d10}.fitStatus .moderate{background:#e8effb;color:#25496b}
+.fitStatus .unrated{background:#edf0f2;color:#435966}
+.fitFilters{display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0;align-items:center}
+.fitFilters select,#probe{min-height:44px;max-width:100%;min-width:0}
+.fitFilters label{max-width:100%;font-size:14px}
+@media(max-width:520px){.fitNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(131px,1fr));gap:7px 10px;font-size:14px}.fitNumbers span:last-child{grid-column:1/-1}#probe{width:100%}}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button></nav>
@@ -36,7 +46,7 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 const [runs,refs,peaks]=DATA_JSON
 const unpack=t=>t.data.map(row=>Object.fromEntries(t.columns.map((k,i)=>[k,row[i]])))
 const raw=unpack(peaks)
-for(const r of runs)r.p=unpack(r.p)
+for(const r of runs){r.p=unpack(r.p);r.recommended.p=unpack(r.recommended.p)}
 const $=id=>document.getElementById(id), panel=$('panel'),fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—',esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function csvCell(v){
  const text=String(v??'')
@@ -46,6 +56,7 @@ function csv(rows,name){let cols=Object.keys(rows[0]),s=[cols,...rows.map(r=>col
 function table(head,rows,help=false){return '<div class="scroll"><table><thead><tr>'+head.map(c=>'<th>'+(help?hint(c):c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+(help?hint(v):esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const backend=API_MODE
 $('mode').textContent=backend?'PYTHON SERVICE':'OFFLINE EDITION'
+let recommendedFits=false, ratingFilter="", probeSet
 let edited=false,request=0,skip=new Set(runs[0].omit)
 let tab=3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Nile Red\nCyH,554\nCCl4,575\nTol,572\nEtOAc,593\nAcetone,613\nEtOH,639\nDMSO,634\nWater,666'
 function render(){
@@ -62,9 +73,29 @@ function render(){
  $('interp').checked=inside;$('min').value=min
  $('interp').onchange=e=>{inside=e.target.checked;bars()};$('min').onchange=e=>{min=+e.target.value;bars()};bars()
  }else if(tab===1){
- panel.innerHTML='<p>Reference fits include all eligible solvents, including protics. Characterization applies the recommendations.</p><div class="flex"><h2>Emission series</h2><select aria-label="Probe" id="probe">'+run.f.map(f=>'<option>'+esc(f.series)+'</option>').join('')+'</select></div><div id="fit"></div><details><summary>Compare all series</summary>'+table(['Series','χ (eV)','R²','Q²','MAE (meV)','Reliability'],run.f.map(f=>[f.series,fmt(f.chi,3),fmt(f.R2,3),fmt(f.Q2,3),fmt(f.MAE_meV),f.reliability]))+'</details><br><button onclick="csv(run.f,\'fits\')">Download fits</button> <button onclick="csv(run.p,\'predictions\')">Predictions CSV</button>'
- if(!run.f.some(f=>f.series===probe))probe=run.f[0].series
- $('probe').value=probe;$('probe').onchange=e=>{probe=e.target.value;show()};show()
+ probeSet=recommendedFits?run.recommended:run
+ const grades=['Strong','Moderate','Weak','Insufficient data']
+ const counts=grades.map(grade=>[grade,probeSet.f.filter(f=>f.reliability===grade).length])
+ if(!counts.some(([grade,n])=>grade===ratingFilter&&n))ratingFilter=''
+ $('metrics').style.display='none'
+ panel.innerHTML='<h2>Emission series</h2><div class="fitFilters"><label>Calibration <select id="calSet"><option>All eligible solvents</option><option>Recommended solvents</option></select></label><label>Prediction rating <select id="rating"><option value="">All ('+probeSet.f.length+')</option>'+counts.map(([grade,n])=>'<option value="'+grade+'" '+(n?'':'disabled')+'>'+grade+' ('+n+')</option>').join('')+'</select></label></div>'+
+ '<p>'+counts.map(([g,n])=>n+' '+g.toLowerCase()).join(' · ')+'</p>'+
+ '<select aria-label="Probe" id="probe"></select><div id="fit"></div><details><summary>Compare all series</summary>'+table(['Series','χ (eV)','R²','Q²','MAE (meV)','Reliability'],probeSet.f.map(f=>[f.series,fmt(f.chi,3),fmt(f.R2,3),fmt(f.Q2,3),fmt(f.MAE_meV),f.reliability]))+'</details><br><button id="saveFits">Download all fits</button> <button id="savePred">All predictions CSV</button>'
+ $('calSet').selectedIndex=Number(recommendedFits)
+ $('calSet').onchange=e=>{recommendedFits=!!e.target.selectedIndex;ratingFilter='';render()}
+ $('saveFits').onclick=()=>csv(probeSet.f,'fits')
+ $('savePred').onclick=()=>csv(probeSet.p,'predictions')
+ function chooseProbe(){
+  const options=probeSet.f.filter(f=>!ratingFilter||f.reliability===ratingFilter)
+  $('probe').replaceChildren(...options.map(f=>new Option(f.series,f.series)))
+  if(!options.some(f=>f.series===probe))probe=options[0].series
+  $('probe').value=probe
+  show()
+ }
+ $('rating').value=ratingFilter
+ $('rating').onchange=e=>{ratingFilter=e.target.value;chooseProbe()}
+ $('probe').onchange=e=>{probe=e.target.value;show()}
+ chooseProbe()
  }else if(tab===2){
  panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><div id="refs"></div>'
  ;($('find').oninput=()=>{$('refs').innerHTML=table(['Solvent','ε','nᵣ','Protic','Aliases'],refs.filter(r=>(r.Solvent+' '+r.aliases).toLowerCase().includes($('find').value.toLowerCase())).map(r=>[r.Solvent,r.epsilon,r.nr,r.protic?'Yes':'No',r.aliases.replaceAll('|',', ')]))})()
@@ -75,7 +106,7 @@ function bars(){
  $('chart').innerHTML=d.length?'<div class="row"><small>Solvent</small><div></div><span>meV</span><span>Series</span></div>'+d.map(r=>'<div class="row">'+r.solvent+'<div class="track '+(r.sources<3?'low':'')+'"><div style="width:'+100*r.median_abs_meV/max+'%"></div></div><span>'+fmt(r.median_abs_meV)+'</span><span>'+r.series+'</span></div>').join('')+'<p>Interpolation restricts predictions to the range of 2αₛₜ − αₒₚₜ covered by the remaining solvents. Filters apply to this panel only.</p><details><summary>Signed errors and reliability</summary>'+table(['Solvent','Sources','Bias (meV)','MAE (meV)','S (meV)','Extrapolations'],d.map(r=>[r.solvent,r.sources,fmt(r.bias_meV),fmt(r.MAE_meV),fmt(r.S_meV),r.extrapolations]))+'<p>Bias is the median observed minus predicted energy. Lower S indicates more consistent predictions. S adds the absolute mean–median difference, sample standard deviation and absolute median, for at least three source groups.</p></details><br><button id="save">Download statistics</button>':'<p>Reduce the minimum source count to show more solvents.</p>'
  if(d.length)$('save').onclick=()=>csv(d,'solvent_errors')
 }
-function show(){let f=run.f.find(r=>r.series===probe),p=run.p.filter(r=>r.series===probe).sort((a,b)=>a.x-b.x)
+function show(){let f=probeSet.f.find(r=>r.series===probe),p=probeSet.p.filter(r=>r.series===probe).sort((a,b)=>a.x-b.x)
  $('fit').innerHTML='<p>'+f.source.split(',').map(d=>'<a href="https://doi.org/'+d+'">'+d+'</a>').join(' · ')+'</p>'+plot(f,p)+table(['Solvent','ε','nᵣ','Peak','Error (meV)','Prediction'],p.map(r=>[r.solvent,r.epsilon,r.nr,r.peak+' '+r.unit,fmt(r.error_meV),r.error_meV==null?'—':r.extrapolation?'Extrapolation':'Interpolation']))}
 function plot(f,p){
  let x=p.map(r=>r.x),y=p.flatMap(r=>[r.energy,f.E_vac-f.chi*r.x]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),X=v=>75+475*(v-a)/(b-a),Y=v=>245-190*(v-c)/(d-c||1)
@@ -83,7 +114,9 @@ function plot(f,p){
  for(let i=0;i<5;i++){let v=c+(d-c)*i/4;s+='<path stroke="#dfebef" d="M66 '+Y(v)+'h500"/><text x="10" y="'+(Y(v)+5)+'">'+fmt(v,2)+'</text><text text-anchor="middle" x="'+(75+475*i/4)+'" y="270">'+fmt(a+(b-a)*i/4,2)+'</text>'}
  s+='<path stroke="#597187" stroke-width="2" d="M75 '+Y(f.E_vac-f.chi*a)+' L550 '+Y(f.E_vac-f.chi*b)+'"/>'
  for(let r of p)s+='<circle cx="'+X(r.x)+'" cy="'+Y(r.energy)+'" fill="'+(r.training===false?'#de8733':'#008679')+'" stroke="white" r="6"><title>'+esc(r.solvent)+' • '+fmt(r.energy,3)+' eV</title></circle>'
- return '<div class="flex"><span class="tag">'+f.reliability+'</span> E<sub>vac</sub> = '+fmt(f.E_vac,3)+' eV · χ = '+fmt(f.chi,3)+' eV · R² = '+fmt(f.R2,3)+' · Q² = '+fmt(f.Q2,3)+' · MAE = '+fmt(f.MAE_meV)+' meV</div>'+s+'</svg>'+(p.some(r=>r.training===false)?'<small>Orange points are held out of calibration.</small>':'')
+ const grade=f.Q2==null?'unrated':f.reliability.toLowerCase()
+ const metrics=['E<sub>vac</sub> = '+fmt(f.E_vac,3)+' eV','χ = '+fmt(f.chi,3)+' eV','R² = '+fmt(f.R2,3),'Q² = '+fmt(f.Q2,3),'MAE = '+fmt(f.MAE_meV)+' meV']
+ return '<div class="fitStatus"><span class="tag '+grade+'">'+esc(f.reliability)+'</span>'+hint('Emission prediction')+'<span>'+p.length+' solvents</span></div><div class="fitNumbers">'+metrics.map(m=>'<span>'+m+'</span>').join('')+'</div>' +s+'</svg>'+(p.some(r=>r.training===false)?'<small>Orange points are held out of calibration.</small>':'')
 }
 function advice(){
  const a=run.advice,p=a.find(r=>r.name==='All protic')

@@ -1,5 +1,6 @@
 // Tap or activate a label to open a bounded, keyboard-accessible explanation.
 const criteria={
+ 'Emission prediction':'R² measures the fit to all selected points. Q² and MAE use predictions made by leaving each solvent out in turn. Strong requires Q² ≥ 0.80, moderate ≥ 0.50 and weak falls below 0.50. At least four solvents and a measurable response range are needed. A narrow energy range or a few large errors can lower Q². This score does not validate film ε.',
  'High rejection':'At least 20% of the 10,000 fit draws fall outside nᵣ² ≤ ε < ∞. This heuristic flags a filtered median that may shift or look too precise. Compare direct ε and check nᵣ.',
  'Extrapolation':'The film response (Eᵥₐ꜀ − E)/χ falls outside the calibration range of 2αₛₜ − αₒₚₜ. A wider range of calibration solvents would help.',
  'Direct inversion outside physical bounds':'The fitted coefficients imply ε below nᵣ² or no finite physical solution. The displayed median uses only accepted draws. Check the peak, refractive index and model.',

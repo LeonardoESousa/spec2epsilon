@@ -22,6 +22,10 @@ def render(server=False):
         f, p = benchmark(standard)
         report = recommendations(p)
         omit = exclusions(report)
+        selected_fits, selected_points = benchmark(standard, exclude=omit)
+        selected_points = selected_points.loc[selected_points.training, [
+            "series", "solvent", "epsilon", "nr", "peak", "unit", "energy", "x",
+            "error_meV", "extrapolation"]]
         profiles = []
         protic = set(solvents().query("protic").Solvent)
         for label, drop in [("Recommended calibration", omit), ("All aprotic", protic),
@@ -29,7 +33,8 @@ def render(server=False):
             stats, curve, folds = profile(p[~p.solvent.isin(drop)])
             profiles.append(dict(label=label, stats=stats, folds=records(folds),
                                  curve=curve.round(8).values.tolist()))
-        runs.append(dict(f=records(f), p=packed(p), advice=records(report),
+        runs.append(dict(recommended=dict(f=records(selected_fits), p=packed(selected_points)),
+                         f=records(f), p=packed(p), advice=records(report),
                          omit=sorted(omit), profiles=profiles,
                          stats=[records(solvent_stats(a).reset_index()) for a in (p, p[~p.extrapolation])],
                          metrics=[len(f), len(p), round(f.R2.median(), 3),
