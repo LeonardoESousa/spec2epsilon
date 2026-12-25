@@ -2,6 +2,16 @@
 
 Open [index.html](../docs/index.html) locally or serve it over HTTPS. No Streamlit installation is needed. The phone interface supports a single emission series with solvent names and peaks, using reference constants. Use the Python package for multiple probes.
 
+## Fit uncertainties and NEMO
+
+Characterization and Probe fits report ±1 standard error for each parameter.
+The least-squares covariance uses the residual sum of squares divided by
+the number of selected solvents minus two to estimate the residual variance.
+Download the current fit as a NumPy file for `nemo -c output.log fit.npy`,
+substituting the downloaded filename. The file includes the full covariance
+in (χ, E_vac) order. Export is disabled for singular covariance matrices.
+Only open files you trust because NEMO uses pickle to load the dictionary.
+
 ## Film permittivity
 
 In Characterization, fit at least three selected reference solvents with

@@ -9,11 +9,11 @@ ROOT = Path(__file__).resolve().parent
 
 
 def records(frame):
-    return json.loads(frame.to_json(orient="records"))
+    return json.loads(frame.to_json(orient="records", double_precision=15))
 
 
 def packed(frame):
-    return json.loads(frame.to_json(orient="split", index=False))
+    return json.loads(frame.to_json(orient="split", index=False, double_precision=15))
 
 
 def render(server=False):
@@ -41,7 +41,7 @@ def render(server=False):
                                   round(f.Q2.median(), 3), round(f.MAE_meV.median(), 1)]))
     data = json.dumps([runs, records(solvents()), packed(published())], ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "template.html").read_text(encoding="utf8")
-    scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js"))
+    scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js", "nemo.js"))
     return template.replace("/* FILM_JS */", scripts).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))
 

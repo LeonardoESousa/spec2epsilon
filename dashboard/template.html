@@ -35,6 +35,10 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 .fitFilters select,#probe{min-height:44px;max-width:100%;min-width:0}
 .fitFilters label{max-width:100%;font-size:14px}
 @media(max-width:520px){.fitNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(131px,1fr));gap:7px 10px;font-size:14px}.fitNumbers span:last-child{grid-column:1/-1}#probe{width:100%}}
+.fitNumbers span:nth-child(-n+2){font-weight:600;color:#174e59}
+.fitActions{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}
+#saveNemo{min-height:44px}#nemoNote{overflow-wrap:anywhere;min-width:0;font-size:13px;color:#466070}
+@media(max-width:520px){.fitNumbers span:nth-child(-n+2){grid-column:1/-1}}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button></nav>
@@ -80,7 +84,7 @@ function render(){
  $('metrics').style.display='none'
  panel.innerHTML='<h2>Emission series</h2><div class="fitFilters"><label>Calibration <select id="calSet"><option>All eligible solvents</option><option>Recommended solvents</option></select></label><label>Prediction rating <select id="rating"><option value="">All ('+probeSet.f.length+')</option>'+counts.map(([grade,n])=>'<option value="'+grade+'" '+(n?'':'disabled')+'>'+grade+' ('+n+')</option>').join('')+'</select></label></div>'+
  '<p>'+counts.map(([g,n])=>n+' '+g.toLowerCase()).join(' · ')+'</p>'+
- '<select aria-label="Probe" id="probe"></select><div id="fit"></div><details><summary>Compare all series</summary>'+table(['Series','χ (eV)','R²','Q²','MAE (meV)','Reliability'],probeSet.f.map(f=>[f.series,fmt(f.chi,3),fmt(f.R2,3),fmt(f.Q2,3),fmt(f.MAE_meV),f.reliability]))+'</details><br><button id="saveFits">Download all fits</button> <button id="savePred">All predictions CSV</button>'
+ '<select aria-label="Probe" id="probe"></select><div id="fit"></div><details><summary>Compare all series</summary>'+table(['Series','E<sub>vac</sub> (eV)','χ (eV)','R²','Q²','MAE (meV)','Reliability'],probeSet.f.map(f=>[f.series,parameter(f.E_vac,f.E_vac_err),parameter(f.chi,f.chi_err),fmt(f.R2,3),fmt(f.Q2,3),fmt(f.MAE_meV),f.reliability]))+'</details><br><button id="saveFits">Download all fits</button> <button id="savePred">All predictions CSV</button>'
  $('calSet').selectedIndex=Number(recommendedFits)
  $('calSet').onchange=e=>{recommendedFits=!!e.target.selectedIndex;ratingFilter='';render()}
  $('saveFits').onclick=()=>csv(probeSet.f,'fits')
@@ -107,7 +111,13 @@ function bars(){
  if(d.length)$('save').onclick=()=>csv(d,'solvent_errors')
 }
 function show(){let f=probeSet.f.find(r=>r.series===probe),p=probeSet.p.filter(r=>r.series===probe).sort((a,b)=>a.x-b.x)
- $('fit').innerHTML='<p>'+f.source.split(',').map(d=>'<a href="https://doi.org/'+d+'">'+d+'</a>').join(' · ')+'</p>'+plot(f,p)+table(['Solvent','ε','nᵣ','Peak','Error (meV)','Prediction'],p.map(r=>[r.solvent,r.epsilon,r.nr,r.peak+' '+r.unit,fmt(r.error_meV),r.error_meV==null?'—':r.extrapolation?'Extrapolation':'Interpolation']))}
+ $('fit').innerHTML='<p>'+f.source.split(',').map(d=>'<a href="https://doi.org/'+d+'">'+d+'</a>').join(' · ')+'</p>'+plot(f,p)+table(['Solvent','ε','nᵣ','Peak','Error (meV)','Prediction'],p.map(r=>[r.solvent,r.epsilon,r.nr,r.peak+' '+r.unit,fmt(r.error_meV),r.error_meV==null?'—':r.extrapolation?'Extrapolation':'Interpolation']))
+ bindNemo(f.probe,f,p)
+}
+function parameter(value,error){
+ const uncertainty=error>0&&error<.0005?error.toExponential(2):fmt(error,3)
+ return fmt(value,3)+' ± '+uncertainty
+}
 function plot(f,p){
  let x=p.map(r=>r.x),y=p.flatMap(r=>[r.energy,f.E_vac-f.chi*r.x]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),X=v=>75+475*(v-a)/(b-a),Y=v=>245-190*(v-c)/(d-c||1)
  let s='<svg viewBox="0 0 600 310" font-size="15" fill="#466070"><text x="15" y="21">Emission [eV]</text><text x="305" y="303" text-anchor="middle">2αₛₜ − αₒₚₜ</text>'
@@ -115,8 +125,9 @@ function plot(f,p){
  s+='<path stroke="#597187" stroke-width="2" d="M75 '+Y(f.E_vac-f.chi*a)+' L550 '+Y(f.E_vac-f.chi*b)+'"/>'
  for(let r of p)s+='<circle cx="'+X(r.x)+'" cy="'+Y(r.energy)+'" fill="'+(r.training===false?'#de8733':'#008679')+'" stroke="white" r="6"><title>'+esc(r.solvent)+' • '+fmt(r.energy,3)+' eV</title></circle>'
  const grade=f.Q2==null?'unrated':f.reliability.toLowerCase()
- const metrics=['E<sub>vac</sub> = '+fmt(f.E_vac,3)+' eV','χ = '+fmt(f.chi,3)+' eV','R² = '+fmt(f.R2,3),'Q² = '+fmt(f.Q2,3),'MAE = '+fmt(f.MAE_meV)+' meV']
- return '<div class="fitStatus"><span class="tag '+grade+'">'+esc(f.reliability)+'</span>'+hint('Emission prediction')+'<span>'+p.length+' solvents</span></div><div class="fitNumbers">'+metrics.map(m=>'<span>'+m+'</span>').join('')+'</div>' +s+'</svg>'+(p.some(r=>r.training===false)?'<small>Orange points are held out of calibration.</small>':'')
+ const stats=fitStats(p,f)
+ const metrics=['E<sub>vac</sub> = '+parameter(f.E_vac,stats.interceptSD)+' eV','χ = '+parameter(f.chi,stats.slopeSD)+' eV','R² = '+fmt(f.R2,3),'Q² = '+fmt(f.Q2,3),'MAE = '+fmt(f.MAE_meV)+' meV']
+ return '<div class="fitStatus"><span class="tag '+grade+'">'+esc(f.reliability)+'</span>'+hint('Emission prediction')+'<span>'+p.length+' solvents</span></div><div class="fitNumbers">'+metrics.map(m=>'<span>'+m+'</span>').join('')+'</div><small>± 1 standard error of the fit</small><div class="fitActions"><button id="saveNemo">Download NEMO fit (.npy)</button><code id="nemoNote"></code></div>'+s+'</svg>'+(p.some(r=>r.training===false)?'<small>Orange points are held out of calibration.</small>':'')
 }
 function advice(){
  const a=run.advice,p=a.find(r=>r.name==='All protic')
@@ -212,6 +223,7 @@ async function calc(){
  f.reliability=f.Q2==null?'Insufficient data':f.Q2>=.8?'Strong':f.Q2>=.5?'Moderate':'Weak'
  }
  $('output').innerHTML=message+'<button id="review">View evidence</button><br><br>'+plot(f,p)+'<div id="films"></div><h2>Calibration data</h2>'+table(['Solvent','ε','nᵣ','Energy (eV)','Held-out error (meV)'],p.map(r=>[r.solvent,r.epsilon,r.nr,fmt(r.energy,3),fmt(r.error*1000)]))+effects(all,p,f)
+ bindNemo(p[0].probe||"molecule",f,p)
  filmPanel(p,f)
  $('review').onclick=()=>{tab=4;$('orig').selectedIndex=0;render()}
  }catch(e){if(id===request)$('output').textContent=e.message}

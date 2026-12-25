@@ -1,10 +1,16 @@
 // The same paired draws are used for every film and every redraw of a fit.
 const N_DRAWS=10000
-function fitDraws(points,f){
+function fitStats(points,f){
  const mean=sum(points,r=>r.x)/points.length
  const spread=sum(points,r=>(r.x-mean)**2)
  const variance=sum(points,r=>(r.energy-f.E_vac+f.chi*r.x)**2)/(points.length-2)
  const slopeSD=Math.sqrt(variance/spread),centerSD=Math.sqrt(variance/points.length)
+ // The model is E_vac - chi*x. NEMO orders its matrix as (chi, E_vac).
+ const a=variance/spread,b=mean*a,d=variance/points.length+mean*b
+ return {mean,variance,slopeSD,centerSD,interceptSD:Math.sqrt(d),cov:[[a,b],[b,d]]}
+}
+function fitDraws(points,f){
+ const {mean,slopeSD,centerSD}=fitStats(points,f)
  let seed=81237
  const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+0.5)/4294967296
  // Centering x makes the two Gaussian coefficients independent. Transform
@@ -87,7 +93,7 @@ function calibration(text,filmTargets=null){
   const e=eps>=0?Number(row[eps]):ref.epsilon,index=row[nr]?Number(row[nr]):ref.nr
   if(!Number.isFinite(e)||!Number.isFinite(index)||e<1||index<1)throw Error('Check constants for '+label)
   const n=index**2
-  points.push({solvent:ref.Solvent,epsilon:e,nr:index,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v})
+  points.push({probe:head[idx],solvent:ref.Solvent,epsilon:e,nr:index,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v})
  }
  if(filmTargets)filmTargets.push(...targets)
  else if(targets.length&&importedFrom!==text){films=targets;exampleFilms=false;importedFrom=text}

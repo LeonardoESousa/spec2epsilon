@@ -149,7 +149,12 @@ def benchmark(standard=True, exclude=(), data=None):
             error[i] = 1000 * (y[i] - design[i] @ fit(train))
         valid = use & np.isfinite(error)
         mae = np.abs(error[valid]).mean() if valid.any() else np.nan
-        fits.append(dict(series=series, source=group.source.iloc[0], n=use.sum(),
+        variance = residual[use] @ residual[use] / (use.sum() - 2)
+        mean = x[use].mean()
+        chi_var = variance / np.sum((x[use] - mean)**2)
+        fits.append(dict(series=series, probe=str(group.probe.iloc[0]) if "probe" in group else series,
+                         chi_err=np.sqrt(chi_var), E_vac_err=np.sqrt(variance/use.sum() + mean**2*chi_var),
+                         source=group.source.iloc[0], n=use.sum(),
                          E_vac=params[0], chi=params[1], R2=r2, scored=valid.sum(), MAE_meV=mae,
                          **_scores(y[use], error[use]/1000)))
         points.append(group.assign(residual_meV=1000*residual, error_meV=error,
