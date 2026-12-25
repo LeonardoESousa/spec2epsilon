@@ -1,3 +1,4 @@
+from spec2epsilon.atlas import complete_constants
 import warnings
 import os
 import numpy as np
@@ -56,8 +57,7 @@ def load_data(file):
     data.rename(columns=cols, inplace=True)
     # remove whitespace from every string cell
     data = data.apply(lambda col: col.map(lambda x: x.strip() if isinstance(x, str) else x))
-    data['epsilon'] = pd.to_numeric(data['epsilon'], errors='coerce')
-    data['nr'] = pd.to_numeric(data['nr'], errors='coerce')
+    data = complete_constants(data)
     # all numerical values above 100 are considered have to be converted to eV
     for col in data.columns:
         if col.lower() not in ['solvent', 'epsilon', 'nr']:

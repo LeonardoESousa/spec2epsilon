@@ -1,3 +1,4 @@
+from .atlas import reliability
 # susc/api.py
 import io
 import re
@@ -181,7 +182,7 @@ def analysis(
         y_pred = e_vac - chi * x_mol
         residuals = (y_fit - y_pred)
         ss_res = np.sum(residuals ** 2)
-        r_squared = 1 - (ss_res / ss_tot)
+        r_squared = 1 - (ss_res / ss_tot) if ss_tot > 1e-20 else np.nan
 
         fits_rows.append({
             "molecule": mol,
@@ -190,6 +191,7 @@ def analysis(
             "chi": float(chi),
             "chi_err": float(err[0]),
             "R2": float(r_squared),
+            **reliability(x_mol, y_fit, solvents_m),
             "covariance_matrix": cov.tolist() if cov is not None else None,
         })
 
@@ -233,7 +235,7 @@ def analysis(
         summary = pd.DataFrame(
             columns=["solvent", "molecule", "epsilon_median", "epsilon_lower", "epsilon_upper"]
         )
-    fits_df = pd.DataFrame(fits_rows)[["molecule","E_vac", "E_vac_err", "chi", "chi_err", "R2"]]
+    fits_df = pd.DataFrame(fits_rows)[["molecule","E_vac", "E_vac_err", "chi", "chi_err", "R2", "Q2", "CV_MAE_meV", "reliability"]]
     plot_data = pd.DataFrame(plot_rows).sort_values(["molecule", "x"]).reset_index(drop=True)
 
     if download and not fits_df.empty:

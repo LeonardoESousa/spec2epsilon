@@ -1,0 +1,10 @@
+Solvent,epsilon,nr,peak,probe,unit,source,series,exclude_reason
+Cyclohexane,2.0,1.4263,554,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+CCl4,2.2,1.4603,575,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+Toluene,2.4,1.4969,572,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+Ethyl acetate,6.0,1.3724,593,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+Acetone,20.7,1.3588,613,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+Ethanol,24.3,1.3611,639,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+DMPA,36.7,1.4269,626,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,Unresolved solvent identity
+DMSO,48.9,1.4783,634,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,
+Water,78.5,1.333,666,Nile Red,nm,10.1134/S0030400X14010196,N01 · Nile Red,

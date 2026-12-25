@@ -1,7 +1,8 @@
 # streamlit_app.py
 # ---
 # Streamlit + Plotly app for spec2epsilon
-# - Two tabs: Results (default) and Data (editable)
+from spec2epsilon.atlas_view import GUIDE, render_atlas
+from spec2epsilon.atlas import standardize, reliability
 # - LaTeX labels via global MathJax v2 injection
 # - Modebar download tuned for decent publication defaults
 
@@ -47,15 +48,23 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Upload ---
-uploaded = st.file_uploader(
+TAB_RES, TAB_DATA, TAB_ATLAS = st.tabs(["Results", "Data", "Solvent atlas"])
+with TAB_ATLAS:
+    render_atlas()
+
+with TAB_RES:
+    st.caption("Upload solvent names and emission peaks. The Data tab shows the resolved ε and nᵣ.")
+    st.download_button("Example CSV", "Solvent,Probe\nCyH,440\nTol,463\nEtOAc,539\nTHF,543\nDMF,617\n",
+                       "example.csv", "text/csv")
+
+uploaded = TAB_RES.file_uploader(
     "Upload one or more .csv files",
     type=["csv"],
     accept_multiple_files=True,
-    help="Columns: Solvent/solvent, epsilon, nr, and 1+ molecule emission columns (eV or nm).",
+    help="Omit epsilon and nr for lookup. An explicit blank epsilon marks a target. Supply nr for unknown media.",
 )
 if not uploaded:
-    st.info("Upload CSV files to begin.")
+    TAB_DATA.info("Upload a CSV in Results to view or edit solvent constants.")
     st.stop()
 
 
@@ -120,7 +129,7 @@ with st.sidebar:
     st.subheader("How to use")
     st.write(
         "- Upload one or more CSV files.\n"
-        "- Required columns: `Solvent/solvent`, `epsilon`, `nr`, plus 1+ column with molecule's emission energy (eV or nm).\n"
+        "- Use `Solvent` plus 1+ column with molecule's emission energy (eV or nm).\n"
         "- Empty `epsilon` cells can be inferred when a fit is available.\n"
         "- Review & edit data in the **Data** tab.\n"
         "- Choose solvents per molecule in **Solvent Selection**."
@@ -129,7 +138,7 @@ with st.sidebar:
     st.markdown("**Example CSV format:**")
     st.code(
         "Solvent,epsilon,nr,Mol1,Mol2\n"
-        "Hexane,2.0165,1.375,389,395\n"
+        "Hexane,1.8819,1.375,389,395\n"
         "Toluene,2.38,1.496,416,434\n"
         "THF,7.58,1.407,430,470\n"
         "Film1,,1.60,440,465\n",
@@ -144,7 +153,11 @@ def _load_csv_files(uploaded_files) -> List[pd.DataFrame]:
     for uf in uploaded_files:
         raw = uf.getvalue()
         bio = io.BytesIO(raw)
-        data = visualization.load_data(bio)
+        try:
+            data = visualization.load_data(bio)
+        except (ValueError, pd.errors.ParserError) as exc:
+            TAB_RES.error(f"{uf.name} — {exc}")
+            continue
         data.name = os.path.splitext(os.path.basename(uf.name))[0]
         datas.append(data)
     return datas
@@ -217,9 +230,6 @@ if not raw_datas:
     st.error("No data could be loaded from the uploaded files.")
     st.stop()
 
-# --- Tabs: Results (default) | Data ---
-TAB_RES, TAB_DATA = st.tabs(["Results", "Data"])
-
 # --- DATA TAB (editable) ---
 with TAB_DATA:
     st.subheader("Data (editable)")
@@ -236,7 +246,17 @@ with TAB_DATA:
         edited_datas.append(edited)
 
 # Use edited data if present
+    apply_defaults = st.checkbox("Use literature constants for recognized calibration solvents",
+                                 help="Applied after edits. Blank ε targets and unrecognized solvents are unchanged.")
 datas = edited_datas if edited_datas else raw_datas
+if apply_defaults:
+    datas = [standardize(df) for df in datas]
+    with TAB_DATA:
+        for original, normalized in zip(edited_datas, datas):
+            normalized.name = original.name
+            changed = normalized[["epsilon", "nr"]].ne(original[["epsilon", "nr"]]) & normalized[["epsilon", "nr"]].notna()
+            st.caption(f"{original.name} · effective constants for changed rows")
+            st.dataframe(normalized.loc[changed.any(axis=1), ["Solvent", "epsilon", "nr"]])
 
 # MathJax loader (v2) for Plotly LaTeX
 js_path = os.path.join(os.path.dirname(__file__), "load-mathjax.js")
@@ -314,6 +334,7 @@ with TAB_RES:
 
     # Fit & plot
     for df in datas:
+        fits.clear()
         if not set(["Solvent", "epsilon", "nr"]).issubset(df.columns):
             st.warning(f"File `{getattr(df, 'name', 'unknown')}` is missing required columns. Skipping.")
             continue
@@ -339,6 +360,9 @@ with TAB_RES:
             alphas_opt = (nr[mask]**2 - 1.0) / (nr[mask]**2 + 1.0)
             emission_fit = emission[mask]
 
+            if np.ptp(2*alphas_st - alphas_opt) < 1e-10:
+                st.warning(f"{molecule} needs a wider solvent range.")
+                continue
             opt, cov = visualization.characterize((alphas_st, alphas_opt), emission_fit)
             chi, e_vac = opt
             fits[molecule] = (opt, cov)
@@ -356,7 +380,7 @@ with TAB_RES:
             #Compute R^2
             ss_res = np.sum((emission_fit - function) ** 2)
             ss_tot = np.sum((emission_fit - np.mean(emission_fit)) ** 2)
-            r_squared = 1 - (ss_res / ss_tot)
+            r_squared = 1 - (ss_res / ss_tot) if ss_tot > 1e-20 else np.nan
 
             color = color_map[molecule]
             solvents = data_mol["Solvent"].to_numpy()[mask]
@@ -444,14 +468,16 @@ with TAB_RES:
                     pass
 
             # Stats row
-            if hasattr(visualization, "format_number"):
+            if np.all(np.isfinite(error)) and np.all(error > 0) and min(chi, e_vac) > 0:
                 chi_fmt = visualization.format_number(chi, error[0], "")
                 e_vac_fmt = visualization.format_number(e_vac, error[1], "")
             else:
                 chi_fmt = f"{chi:.3f} ± {error[0]:.3f}" if np.isfinite(error[0]) else f"{chi:.3f}"
                 e_vac_fmt = f"{e_vac:.3f} ± {error[1]:.3f}" if np.isfinite(error[1]) else f"{e_vac:.3f}"
             r_squared_fmt = f"{r_squared:.2f}"    
-            stats_rows.append([molecule, e_vac_fmt, chi_fmt, r_squared_fmt])
+            scores = reliability(x, emission_fit, solvents)
+            stats_rows.append([df.name, molecule, e_vac_fmt, chi_fmt, r_squared_fmt,
+                               scores["reliability"], round(scores["Q2"], 3), round(scores["CV_MAE_meV"], 1)])
 
         # ε inference (rows with missing epsilon)
         if "epsilon" in df.columns and df["epsilon"].isna().any() and fits and hasattr(visualization, "compute_dielectric"):
@@ -482,7 +508,7 @@ with TAB_RES:
                         df_inf["Emission (eV)"] = df_inf["Emission (eV)"].apply(lambda x: f"{x:.2f}")
                         df_inf["ε"] = df_inf["ε"].apply(lambda x: f"{x:.2f}" if pd.notna(x) else "∞")
                         df_inf["nr"] = df_inf["nr"].apply(lambda x: f"{x:.2f}" if pd.notna(x) else "∞")
-                        inference_tables[molecule] = df_inf
+                        inference_tables[f"{df.name} · {molecule}"] = df_inf
 
     # Tight-ish layout and readable fonts
     if len(fig_corr.data) > 0:
@@ -528,7 +554,8 @@ with TAB_RES:
     st.plotly_chart(fig_corr, width='stretch', config=dl_config)
 
     if stats_rows:
-        stats_df = pd.DataFrame(stats_rows, columns=["Molecule", "<ΔE_vac> (eV)", "<χ> (eV)", "R²"])
+        stats_df = pd.DataFrame(stats_rows, columns=["File", "Molecule", "E_vac (eV)", "χ (eV)", "R²", "Emission reliability", "Q²", "CV MAE (meV)"])
+        st.caption(GUIDE)
         st.dataframe(stats_df, width='stretch')
 
         export_payload = {

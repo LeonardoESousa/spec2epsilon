@@ -43,4 +43,4 @@ exclude = ["tests", "*.tests", "*.tests.*", "tests.*"]
 version = { attr = "spec2epsilon.__version__.__version__" }
 
 [tool.setuptools.package-data]
-spec2epsilon = ["load-mathjax.js"]
+spec2epsilon = ["load-mathjax.js", "data/*.csv"]
