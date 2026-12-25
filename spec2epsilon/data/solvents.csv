@@ -1,34 +1,34 @@
-Solvent,epsilon,nr,aliases,epsilon_K,nr_K,reference
-"1,2-Dichloroethane",10.125,1.4448,DCE,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-"1,4-Dioxane",2.2099,1.4224,Dioxane|Diox,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Acetone,20.493,1.3588,Ace|propanone,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Acetonitrile,35.688,1.3442,MeCN|ACN,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Anisole,4.2247,1.5174,Methoxybenzene,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Benzene,2.2706,1.5011,PhH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Benzonitrile,25.592,1.5289,PhCN,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Carbon tetrachloride,2.228,1.4601,CCl4,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Chlorobenzene,5.6968,1.5241,PhCl,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Chloroform,4.7113,1.4459,CHCl3,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Cyclohexane,2.0165,1.4266,CyH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Dibutyl ether,3.0473,1.3992,Bu2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Dichloromethane,8.93,1.4242,DCM|CH2Cl2,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Diethyl ether,4.24,1.3526,Et2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Dimethyl sulfoxide,46.826,1.4783,DMSO,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Dimethylformamide,37.219,1.4305,"DMF|N,N-dimethylformamide",298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Ethanol,24.852,1.3611,EtOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Ethyl acetate,5.9867,1.3723,EtOAc,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Fluorobenzene,5.42,1.4684,PhF,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Methanol,32.613,1.3288,MeOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Methylcyclohexane,2.024,1.4231,MCH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-"N,N-Dimethylacetamide",37.781,1.438,DMAc,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Nitromethane,36.562,1.3817,MeNO2,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Pyridine,12.978,1.5095,Py,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Tetrahydrofuran,7.4257,1.405,THF,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Toluene,2.3741,1.4961,Tol,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-Triacetin,7.2,1.43,Glycerol triacetate,293,293,Dean’s Handbook of Organic Chemistry Table 4.10 + https://www.sigmaaldrich.com/US/en/product/sial/74103
-Water,78.355,1.3328,H2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-n-Heptane,1.9113,1.3878,Heptane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-n-Hexane,1.8819,1.3749,Hexane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-n-Octane,1.9406,1.3974,Octane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-n-Pentane,1.8371,1.3575,Pentane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
-o-Dichlorobenzene,9.9949,1.5515,"o-DCB|1,2-dichlorobenzene",298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf
+Solvent,epsilon,nr,aliases,epsilon_K,nr_K,reference,protic
+"1,2-Dichloroethane",10.125,1.4448,DCE,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+"1,4-Dioxane",2.2099,1.4224,Dioxane|Diox,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Acetone,20.493,1.3588,Ace|propanone,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Acetonitrile,35.688,1.3442,MeCN|ACN,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Anisole,4.2247,1.5174,Methoxybenzene,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Benzene,2.2706,1.5011,PhH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Benzonitrile,25.592,1.5289,PhCN,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Carbon tetrachloride,2.228,1.4601,CCl4,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Chlorobenzene,5.6968,1.5241,PhCl,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Chloroform,4.7113,1.4459,CHCl3,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Cyclohexane,2.0165,1.4266,CyH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Dibutyl ether,3.0473,1.3992,Bu2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Dichloromethane,8.93,1.4242,DCM|CH2Cl2,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Diethyl ether,4.24,1.3526,Et2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Dimethyl sulfoxide,46.826,1.4783,DMSO,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Dimethylformamide,37.219,1.4305,"DMF|N,N-dimethylformamide",298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Ethanol,24.852,1.3611,EtOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
+Ethyl acetate,5.9867,1.3723,EtOAc,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Fluorobenzene,5.42,1.4684,PhF,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Methanol,32.613,1.3288,MeOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
+Methylcyclohexane,2.024,1.4231,MCH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+"N,N-Dimethylacetamide",37.781,1.438,DMAc,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Nitromethane,36.562,1.3817,MeNO2,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Pyridine,12.978,1.5095,Py,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Tetrahydrofuran,7.4257,1.405,THF,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Toluene,2.3741,1.4961,Tol,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+Triacetin,7.2,1.43,Glycerol triacetate,293,293,Dean’s Handbook of Organic Chemistry Table 4.10 + https://www.sigmaaldrich.com/US/en/product/sial/74103,False
+Water,78.355,1.3328,H2O,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
+n-Heptane,1.9113,1.3878,Heptane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+n-Hexane,1.8819,1.3749,Hexane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+n-Octane,1.9406,1.3974,Octane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+n-Pentane,1.8371,1.3575,Pentane,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
+o-Dichlorobenzene,9.9949,1.5515,"o-DCB|1,2-dichlorobenzene",298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
