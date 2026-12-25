@@ -8,13 +8,24 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 #paste{margin:12px 0;background:#f7fafb}#calc{width:100%}#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#chips label{font-size:13px;border:1px solid #dce4e7;padding:5px;border-radius:6px}
 .note{border-left:3px solid #08867b;padding:10px 12px;background:#eff8f6;margin:12px 0;color:#155752}
 @media(max-width:740px){#work{display:block}#output{margin-top:16px}#paste{height:113px}nav{display:grid;grid-template-columns:1fr 1fr}}
+#films{border-block:1px solid #d6e3e3;padding:18px 0;margin:16px 0}
+.film{border:1px solid #d8e6e5;border-radius:10px;padding:12px;margin:10px 0;background:#f8fbfb}
+.filmInputs{display:grid;grid-template-columns:2fr 1.15fr 1fr 1fr auto;gap:8px;align-items:end}
+.filmInputs label{font-size:13px;font-weight:600;min-width:0}
+.filmInputs input,.filmInputs select{display:block;width:100%;margin-top:3px;padding:7px;min-width:0;background:white;border:1px solid #bdcecf;border-radius:6px;height:40px;font-size:16px}
+.filmStats,.filmActions{display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap}
+.filmStats strong{color:#067366}.filmStats span:last-child{color:#526a77}
+.filmActions{margin:12px 0}.prediction{margin-top:8px;font-size:14px}
+.caution,#filmError{color:#884306;font-size:14px}.caution{margin:7px 0 0}.why{margin:8px 0;padding:10px;border-left:3px solid #087f75;background:#eef7f6}
+.why.data{background:#eef3fb;border-color:#416a9d}.why strong{font-size:15px}
+@media(max-width:890px){.filmInputs{grid-template-columns:1fr 1fr 1fr auto}.filmInputs label:first-child{grid-row:1;grid-column:1/4}.filmInputs button{grid-row:1;grid-column:4}.filmInputs label:last-of-type{grid-column:3/5}.filmStats strong{width:100%}.filmStats{gap:4px 12px}.filmActions button{padding:7px}.filmActions{gap:6px}}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button></nav>
 <article id="metrics"></article><div class="flex" id="settings"><select aria-label="Constants" id="orig"><option>Literature constants</option><option>Source constants where available</option></select></div>
 <section id="panel"></section>
 <footer>Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, weak below 0.50. These provisional thresholds describe emission prediction only. Check χ and its uncertainty before inferring ε.<br><br>
-<a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains DMPA and two ambiguous aqueous peaks outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
+<a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains measurements with unresolved solvents or bands outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
 <script>
 const [runs,refs,raw]=DATA_JSON
 const $=id=>document.getElementById(id), panel=$('panel'),fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—',esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -23,13 +34,13 @@ function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.m
 const backend=API_MODE
 $('mode').textContent=backend?'PYTHON SERVICE':'OFFLINE EDITION'
 let edited=false,request=0,skip=new Set(runs[0].omit)
-let tab=3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Probe\nCyH,440\nTol,463\nDiox,485\nEtOAc,539\nTHF,543\nDMF,617'
+let tab=3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Nile Red\nCyH,554\nCCl4,575\nTol,572\nEtOAc,593\nAcetone,613\nEtOH,639\nDMSO,634\nWater,666'
 function render(){
  request++
  run=runs[tab===3?0:$('orig').selectedIndex]
  $('metrics').style.display=tab===3||tab===2||tab===5?'none':'grid'
  $('title').textContent=tab===3?'Characterization':'Solvent atlas'
- $('subtitle').textContent=tab===3?'Fit fluorescence peaks to estimate vacuum emission energy and solvatochromic susceptibility.':'Explore the evidence behind the calibration.'
+ $('subtitle').textContent=tab===3?'Calibrate a probe in solution and estimate film permittivity from its emission.':'Explore the evidence behind the calibration.'
  $('metrics').innerHTML=run.metrics.map((v,i)=>'<div><small>'+['Series','Atlas peaks','Median R²','Median Q²','Median MAE'][i]+'</small><b>'+v+(i==4?' meV':'')+'</b></div>').join('')
  document.querySelectorAll('nav button').forEach((b,i)=>{let n=[3,4,0,1,2,5][i];b.className=n===tab?'active':'';b.onclick=()=>{tab=n;render()}})
  $('settings').style.display=tab<2||tab>=4?'flex':'none'
@@ -65,31 +76,32 @@ function advice(){
  const a=run.advice,p=a.find(r=>r.name==='All protic')
  const empirical=a.filter(r=>r.decision==='Exclude · empirical').map(r=>r.name)
  panel.innerHTML='<h2>Which solvents belong in the fit?</h2>'+
- '<div class="note"><strong>Excluded by default</strong><br>Protic solvents'+(empirical.length?' and '+esc(empirical.join(', ')):'')+'. Restore any measurement in Characterization.</div>'+
+ '<div class="why"><strong>Physical exclusions</strong><br>Protic solvents are omitted by the model assumption, regardless of the statistical evidence.</div>'+
+ '<div class="why data"><strong>Data-driven exclusions</strong><br>'+esc(empirical.join(', ')||'None')+'. Recomputed from the atlas on each rebuild. You can override either category.</div>'+
  '<p><strong>Physical limitation</strong> · Specific hydrogen bonding can shift emission independently of bulk polarity. The model omits this contribution. Removing all protics improved dielectric predictions in '+p.wins+' of '+p.sources+' source groups across '+p.series+' eligible series.</p>'+
  '<p><strong>Empirical test</strong> · Positive gain means lower mean absolute error in αₛₜ = (ε − 1)/(ε + 1) for the same other solvents. Emission gain is reported separately in meV.</p>'+
- table(['Candidate','Advice','α gain','Wins / groups','Series','Emission gain (meV)'],a.map(r=>[r.name,r.decision,fmt(r.gain,5),r.wins+' / '+r.sources,r.series,fmt(r.gain_meV,2)]))+
+ table(['Candidate','Advice','α gain','Wins / groups','Series','Emission gain (meV)'],a.map(r=>[r.name,r.decision.replace('Exclude · protic','Physical').replace('Exclude · empirical','Data-driven'),fmt(r.gain,5),r.wins+' / '+r.sources,r.series,fmt(r.gain_meV,2)]))+
  '<details><summary>Selection rule and coverage</summary><p>Each series needs four remaining aprotic targets. For each target, fit with and without the candidate, excluding the target both times. Compare absolute errors without clipping. Other protics are always omitted. Gain is the median paired MAE reduction within a DOI group, then the median across groups.</p><p>Empirical exclusion requires ≥3 source groups, ≥⅔ wins and gain above 0.005. Smaller samples are marked limited. Review indicates some positive evidence below threshold. Only exclusions start unchecked. Characterization uses literature constants.</p></details><br>'+
  '<button onclick="csv(run.advice, &quot;recommendations&quot;)">Download comparison</button>'
 }
 let subset=0,metric=0
 function scan(){
  const prof=run.profiles[subset],st=prof.stats,key=metric?'emission':'alpha',v=st[key],digits=metric?2:5
- const rows=prof.curve.filter(r=>r[0]<=4)
+ const rows=prof.curve
  const values=rows.map(r=>r[metric+1]),max=Math.max(...values),min=Math.min(...values)
- const X=n=>78+128*n,Y=y=>218-175*(y-min)/(max-min||1)
+ const X=n=>78+512*n,Y=y=>218-175*(y-min)/(max-min||1)
  let svg='<svg viewBox="0 0 640 280" font-size="15" fill="#426174">'
  for(let i=0;i<=4;i++){
   const y=min+(max-min)*i/4
-  svg+='<path stroke="#d7e3e5" d="M75 '+Y(y)+'H599"/><text x="6" y="'+(Y(y)+5)+'">'+fmt(y,metric?1:4)+'</text><text x="'+X(i)+'" y="244" text-anchor="middle">'+i+'</text>'
+  svg+='<path stroke="#d7e3e5" d="M75 '+Y(y)+'H599"/><text x="6" y="'+(Y(y)+5)+'">'+fmt(y,metric?1:4)+'</text><text x="'+X(i/4)+'" y="244" text-anchor="middle">'+fmt(i/4,2)+'</text>'
  }
- svg+='<path stroke="#b87725" stroke-dasharray="5 4" stroke-width="2" d="M206 34V220"/><polyline fill="none" stroke="#008579" stroke-width="3" points="'+rows.map(r=>X(r[0])+','+Y(r[metric+1])).join(' ')+'"/>'
- if(v.n<=4)svg+='<circle fill="#103344" r="6" cx="'+X(v.n)+'" cy="'+Y(v.minimum)+'"/><text x="'+X(v.n)+'" y="23" text-anchor="middle">n = '+fmt(v.n,2)+'</text>'
+ svg+='<path stroke="#b87725" stroke-dasharray="5 4" stroke-width="2" d="M590 34V220"/><polyline fill="none" stroke="#008579" stroke-width="3" points="'+rows.map(r=>X(r[0])+','+Y(r[metric+1])).join(' ')+'"/>'
+ svg+='<circle fill="#103344" r="6" cx="'+X(v.n)+'" cy="'+Y(v.minimum)+'"/><text x="'+X(v.n)+'" y="23" text-anchor="middle">n = '+fmt(v.n,2)+'</text>'
  svg+='<text x="334" y="271" text-anchor="middle">Denominator n</text></svg>'
  panel.innerHTML='<h2>Which denominator predicts best?</h2><p>α(z) = (z − 1)/(z + n) for both z = ε and z = nᵣ². One n is shared across probes. Each series has its own E<sub>vac</sub> and χ.</p>'+
  '<div class="flex"><select id="subset" aria-label="Calibration set">'+run.profiles.map(r=>'<option>'+r.label+'</option>').join('')+'</select><select id="metric" aria-label="Prediction objective"><option>Dielectric response MAE</option><option>Emission MAE (meV)</option></select></div>'+
  '<div class="note">Best grid value <strong>'+fmt(v.n,2)+'</strong> · 95% source bootstrap range '+v.bootstrap.map(n=>fmt(n,2)).join('–')+' · '+st.series+' series in '+st.sources+' source groups</div>'+svg+
- '<p>Lower is better. The dashed line marks n = 1. The chart shows 0–4 of the full 0–50 scan.</p>'+
+ '<p>Lower is better. The dashed line marks n = 1. The chart shows the full [0, 1] scan at 0.01 spacing.</p>'+
  table(['Test','Mean absolute error'],[['Fixed n = 1',fmt(v.baseline,digits)],['Best on this collection',fmt(v.minimum,digits)],['Tuned outside each test group',fmt(v.nested,digits)]])+
  '<p>Tuning improved '+v.wins+' of '+st.sources+' held-out groups. Leaving one group out gave n values from '+fmt(v.low,2)+' to '+fmt(v.high,2)+'. Characterization keeps n = 1.</p>'+
  '<details><summary>How the scores are calculated</summary><p>Each test peak is withheld from its series. Dielectric estimates are mapped back to (ε − 1)/(ε + 1) before scoring, for a common scale. At the grid minimum '+fmt(v.outside*100)+'% of inferred responses fall outside [0, 1). These predictions are scored without clipping.</p><p>Average within series, then within source groups, then across groups. Nested validation selects n without the test group. The chosen solvent filter is held fixed. The range resamples source groups 2,000 times and shows sensitivity to the collection.</p></details><br><button id="grid">Scan CSV</button> <button id="folds">Source folds CSV</button>'
@@ -111,37 +123,33 @@ function effects(all,p,f){
  return [r.solvent,add?'Add':'Remove',fmt(1000*(g.chi-f.chi)),fmt(1000*(g.E_vac-f.E_vac))]
  }))
 }
+/* FILM_JS */
 function upload(){
- panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Open a CSV or paste two columns with a header. Use at least three reference solvents. Values above 100 are read as nm, others as eV.</p><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives selected solvent names and energies when you fit.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
- $('paste').value=sample;$('paste').oninput=e=>{edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
+ panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Paste solvent names and peaks for one probe. Use at least three selected solvents. Values above 100 are read as nm, others as eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit.</p></details><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
+ $('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
  $('file').onchange=async e=>{if(e.target.files.length){sample=await e.target.files[0].text();$('paste').value=sample;$('paste').oninput();if(!backend)calc()}}
  $('calc').onclick=calc;if(!backend||!edited)calc()
 }
 async function calc(){
  const id=++request
  try{
- let seen=new Set(),p=sample.trim().split(/\r?\n/).slice(1).filter(l=>l.trim()).map(l=>{
- let i=l.lastIndexOf(','),name=l.slice(0,i).trim().replace(/^"|"$/g,'').toLowerCase(),v=Number(l.slice(i+1)),r=refs.find(r=>[r.Solvent,...r.aliases.split('|')].some(s=>s.toLowerCase()===name))
- if(!r||i<1||!(v>0&&isFinite(v)))throw Error('Check solvent name and peak in '+l)
- if(seen.has(r.Solvent))throw Error('Repeated solvent '+r.Solvent)
- seen.add(r.Solvent)
- let e=r.epsilon,n=r.nr**2
- return {solvent:r.Solvent,epsilon:e,nr:r.nr,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v}
- })
+ let p=calibration(sample)
  if(p.length<3)throw Error('Include at least three solvents.')
  const reason=r=>refs.find(v=>v.Solvent===r.solvent).protic?'protic':run.advice.find(v=>v.name===r.solvent)?.decision||'Limited data'
  const defaults=p.filter(r=>run.omit.includes(r.solvent))
- const message=defaults.length?'Default exclusions · '+defaults.map(r=>esc(r.solvent)+' ('+(reason(r)==='protic'?'protic':'empirical')+')').join(', '):'No default exclusions for this set.'
- $('selection').innerHTML='<strong>Calibration set</strong><div id="chips">'+p.map((r,i)=>'<label><input type=checkbox data-i="'+i+'" '+(skip.has(r.solvent)?'':'checked')+'>'+esc(r.solvent)+(reason(r)==='Review'?' · review':'')+'</label>').join('')+'</div><p>Change the selection to refit.</p><button id="restore">Restore defaults</button>'
+ const excluded=(physical)=>defaults.filter(r=>(reason(r)==='protic')===physical).map(r=>esc(r.solvent)+(skip.has(r.solvent)?'':' (restored)')).join(', ')||'None in this sample'
+ const message='<div class="why"><strong>Physical exclusions</strong> · '+excluded(true)+'</div><div class="why data"><strong>Data-driven exclusions</strong> · '+excluded(false)+'</div>'
+ $('selection').innerHTML='<strong>Calibration set</strong><div id="chips">'+p.map((r,i)=>'<label><input type=checkbox data-i="'+i+'" '+(skip.has(r.solvent)?'':'checked')+'>'+esc(r.solvent)+(reason(r)==='Review'?' · review':run.omit.includes(r.solvent)?(reason(r)==='protic'?' · physical':' · data-driven'):'')+'</label>').join('')+'</div><p>Change the selection to refit.</p><button id="restore">Restore defaults</button>'
  $('restore').onclick=()=>{skip=new Set(run.omit);calc()}
  const all=p
  document.querySelectorAll('#chips input').forEach(el=>el.onchange=()=>{let name=all[el.dataset.i].solvent;el.checked?skip.delete(name):skip.add(name);calc()})
  p=p.filter(r=>!skip.has(r.solvent))
  if(p.length<3){$('output').innerHTML='<div class="note">'+message+'</div>Select at least three solvents to fit.';return}
+ if(Math.max(...p.map(r=>r.x))-Math.min(...p.map(r=>r.x))<1e-10)throw Error('Choose a wider range of solvent responses.')
  let f
  if(backend){
   $('output').textContent='Fitting…'
-  const res=await fetch('./fit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p.map(({solvent,energy})=>({solvent,energy})))})
+  const res=await fetch('./fit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p.map(({solvent,energy,epsilon,nr})=>({solvent,energy,epsilon,nr})))})
   if(!res.ok)throw Error('Fit failed. Check the solvent range and peak values.')
   const result=await res.json()
   if(id!==request)return
@@ -153,7 +161,8 @@ async function calc(){
  if(p.length>=4){p.forEach(r=>r.error=err(r,fit(p.filter(t=>r!==t))));f.MAE_meV=1000*sum(p,r=>Math.abs(r.error))/p.length;if(f.total>1e-20)f.Q2=1-sum(p,r=>r.error**2)/f.total}
  f.reliability=f.Q2==null?'Insufficient data':f.Q2>=.8?'Strong':f.Q2>=.5?'Moderate':'Weak'
  }
- $('output').innerHTML='<div class="note">'+message+(defaults.some(r=>!skip.has(r.solvent))?' You restored a default exclusion.':'')+' <button id="review">View evidence</button></div>'+plot(f,p)+table(['Solvent','ε','nᵣ','Energy (eV)','Held-out error (meV)'],p.map(r=>[r.solvent,r.epsilon,r.nr,fmt(r.energy,3),fmt(r.error*1000)]))+effects(all,p,f)
+ $('output').innerHTML=message+'<button id="review">View evidence</button><br><br>'+plot(f,p)+'<div id="films"></div><h2>Calibration data</h2>'+table(['Solvent','ε','nᵣ','Energy (eV)','Held-out error (meV)'],p.map(r=>[r.solvent,r.epsilon,r.nr,fmt(r.energy,3),fmt(r.error*1000)]))+effects(all,p,f)
+ filmPanel(p,f)
  $('review').onclick=()=>{tab=4;$('orig').selectedIndex=0;render()}
  }catch(e){if(id===request)$('output').textContent=e.message}
 }

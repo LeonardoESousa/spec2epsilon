@@ -2,13 +2,20 @@
 import numpy as np
 import pandas as pd
 
-GRID = np.unique(np.round(np.r_[np.arange(0, 10.01, .01), np.arange(10.1, 50.01, .1)], 6))
+GRID = np.arange(101) / 100
+
+
+def _validate(grid):
+    grid = np.asarray(grid, dtype=float)
+    if grid.ndim != 1 or not np.isfinite(grid).all() or np.any((grid < 0) | (grid > 1)):
+        raise ValueError("Denominator n must be in [0, 1]")
+    return grid
 
 
 def losses(g, grid):
     """Vectorized leave-one-solvent-out fits by exact deletion of sufficient statistics."""
     e, opt, y = g.epsilon.to_numpy(), g.nr.to_numpy()**2, g.energy.to_numpy()
-    k = grid[:, None]
+    k = _validate(grid)[:, None]
     optical = (opt-1)/(opt+k)
     x = 2*(e-1)/(e+k)-optical
     n = len(y)-1
@@ -30,7 +37,9 @@ def losses(g, grid):
 def profile(points, grid=GRID):
     """Equal weights for DOI groups, then equal weights for series within a group."""
     groups = {}
-    grid = np.asarray(grid, dtype=float)
+    grid = _validate(grid)
+    if 1 not in grid:
+        raise ValueError("Include n = 1 for the baseline")
     for _, g in points.groupby("series"):
         if len(g) >= 4:
             groups.setdefault(g.source.iloc[0], []).append(losses(g, grid))

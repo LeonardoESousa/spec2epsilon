@@ -10,6 +10,10 @@
 
 [Bueno, Fernando Teixeira, Pedro Henrique de Oliveira Neto, and Leonardo Evaristo de Sousa. "Determining Static Dielectric Constants from Fluorescence Spectra." The Journal of Physical Chemistry Letters (2026).](https://doi.org/10.1021/acs.jpclett.5c03806)
 
+Open [the standalone HTML](docs/index.html) in a browser after downloading it.
+The [dashboard guide](dashboard/README.md) covers film ε prediction,
+physical and data-driven exclusions, and the denominator scan over [0, 1].
+
 ## How to install it?
 
 `pip install spec2epsilon`
@@ -179,6 +183,23 @@ DOI and table on every row. It contains 86 primary solution measurements,
   10⁷/ν and retain the original value alongside article ε and nᵣ. The hexane
   entry uses the reported midpoint of vibronic maxima. Keep this series
   separate from N01.
+
+The [additional solvent series](spec2epsilon/data/solvatochromism_v1.csv)
+include 221 eligible peaks and four archived observations. The source table
+and DOI accompany each row. Constants come from the reference lookup unless
+specified in the constants_origin column.
+
+| Series | Source and table | Emission data and selection |
+| --- | --- | --- |
+| L05 | [10.1039/D0RA05949H](https://doi.org/10.1039/D0RA05949H), 1 | TEDG measured fluorescence maxima |
+| L06 | [10.3390/molecules29133016](https://doi.org/10.3390/molecules29133016), 1 | Compounds 4–6, numerical maxima only, excluding shoulders |
+| L07 | [10.1039/D5RA07359F](https://doi.org/10.1039/D5RA07359F), 1 | Compounds 1–3 and control 4, missing peaks omitted |
+| L08 | [10.1021/acsaom.4c00251](https://doi.org/10.1021/acsaom.4c00251), 2 | Boron complexes 3, 4a, 4d and 4e. Archive both bands of 4e in cyclohexane |
+| L09 | [10.1021/acs.joc.5b01958](https://doi.org/10.1021/acs.joc.5b01958), 3 | TPz–Ph. Interpret EA as ethyl acetate and archive unspecified ether |
+| L10 | [10.3390/ijms23031315](https://doi.org/10.3390/ijms23031315), 3 | Four anthracene derivatives in 15 solvents |
+| L11 | [10.3390/molecules24132434](https://doi.org/10.3390/molecules24132434), 2 | Three ICAN isomers. Retain the [original DOI for 1,5-ICAN](https://doi.org/10.1016/j.jphotochem.2013.07.007) and group by tabulating paper |
+| L12 | [10.3390/bios12100851](https://doi.org/10.3390/bios12100851), 1 | Couoxo-LD |
+| L13 | [10.3390/chemosensors11030160](https://doi.org/10.3390/chemosensors11030160), 2 | Metallafluorene 5. Archive both mixtures containing DMSO as a cosolvent |
 
 These entries are numerical transcriptions. Refer to the linked publications
 for experimental conditions, attribution and original data terms.

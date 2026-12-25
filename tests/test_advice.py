@@ -27,6 +27,8 @@ class AdviceTests(unittest.TestCase):
         f, p = benchmark()
         new = p[p.collection == "literature_v1"]
         self.assertEqual((len(new), new.source.nunique(), new.series.nunique()), (84, 4, 7))
+        added = p[p.collection == "solvatochromism_v1"]
+        self.assertEqual((len(added), added.source.nunique(), added.series.nunique()), (221, 9, 22))
         report = recommendations(p)
         d = report.set_index("name").loc["1,4-Dioxane"]
         self.assertGreaterEqual(d.wins, 7)
@@ -40,6 +42,9 @@ class AdviceTests(unittest.TestCase):
         points = self.points.copy()
         p = points[~points.solvent.isin(exclusions(recommendations(points)))]
         g = p[p.series == "D03 · 1-Mes"]
+        for bad in (-0.01, 1.01, np.nan, np.inf):
+            with self.assertRaises(ValueError):
+                losses(g, [bad, 1.])
         inv = []
         for i, t in g.iterrows():
             train = g.drop(i)
@@ -47,8 +52,8 @@ class AdviceTests(unittest.TestCase):
             inv.append(abs((intercept-t.energy)/chi-t.x)/2)
         self.assertAlmostEqual(losses(g, np.array([1.]))[0,0], np.mean(inv))
         e, opt = p.epsilon, p.nr**2
-        synthetic = p.assign(energy=3-.5*(2*(e-1)/(e+2)-(opt-1)/(opt+2)))
-        result, _, folds = profile(synthetic, [0.5, 1., 2., 3.])
+        synthetic = p.assign(energy=3-.5*(2*(e-1)/(e+0.5)-(opt-1)/(opt+0.5)))
+        result, _, folds = profile(synthetic, [0., 0.5, 1.])
         for key in ["alpha", "emission"]:
-            self.assertEqual(result[key]["n"], 2.)
+            self.assertEqual(result[key]["n"], 0.5)
             self.assertAlmostEqual(result[key]["nested"], 0., places=7)

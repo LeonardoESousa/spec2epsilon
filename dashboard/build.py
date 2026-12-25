@@ -30,8 +30,9 @@ def render(server=False):
                          stats=[records(solvent_stats(a).reset_index()) for a in (p, p[~p.extrapolation])],
                          metrics=[len(f), len(p), round(f.R2.median(), 3),
                                   round(f.Q2.median(), 3), round(f.MAE_meV.median(), 1)]))
-    data = json.dumps([runs, records(solvents()), records(published())], ensure_ascii=False)
-    return (ROOT / "template.html").read_text(encoding="utf8").replace(
+    data = json.dumps([runs, records(solvents()), records(published())], ensure_ascii=False, separators=(",", ":"))
+    template = (ROOT / "template.html").read_text(encoding="utf8")
+    return template.replace("/* FILM_JS */", (ROOT / "films.js").read_text(encoding="utf8")).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))
 
 

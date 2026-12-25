@@ -1,6 +1,28 @@
 # Browser dashboard
 
-Open [index.html](../docs/index.html) locally or serve it over HTTPS. No Streamlit installation is needed. The phone interface supports a single emission series with solvent names and peaks, using reference constants. Use the existing package for multi-probe CSVs, custom constants or inverse film ε estimates.
+Open [index.html](../docs/index.html) locally or serve it over HTTPS. No Streamlit installation is needed. The phone interface supports a single emission series with solvent names and peaks, using reference constants. Use the Python package for multiple probes.
+
+## Film permittivity
+
+In Characterization, fit at least three selected reference solvents with
+`Solvent,Probe` or `Solvent,epsilon,nr,Probe`. The latter accepts custom
+constants and interprets rows with empty epsilon as films. Calibration
+peaks above 100 are wavelengths in nm. Other peaks are energies in eV.
+Quote names containing commas.
+
+Enter a peak and refractive index for each film, or import `Film,nm,nr`
+or `Film,eV,nr`. The prefilled Nile Red films are illustrative. Results
+update when you change the selected solvents. Download Results CSV to
+keep the input, fit parameters, selection, estimates and rejection rates.
+
+For E = 1240/λ in eV and n = 1, compute w = [(E_vac − E)/χ + α₁(nᵣ²)]/2,
+then ε = (1 + w)/(1 − w). The browser generates 10,000 seeded, correlated
+Gaussian draws of the fitted intercept and χ using the least-squares
+covariance. Each film uses the same draws. Only α₁(nᵣ²) ≤ w < 1 is
+accepted. The median and 16th and 84th percentiles are conditional on
+acceptance. High rejection can bias these estimates. Intervals account
+for fit uncertainty alone and omit peak error, refractive index uncertainty
+and model mismatch. A flat or negative fitted χ disables prediction.
 
 ## GitHub Pages
 
@@ -18,12 +40,12 @@ Commit docs/index.html with the data updates. Pages will serve the revised snaps
 
 ## Python service
 
-Connect the GitHub branch to a Render Web Service. Use the repository root and Python 3.12. Build with `pip install -r dashboard/requirements.txt` and start with `uvicorn dashboard.server:app --host 0.0.0.0 --port $PORT`. For local use run `python -m uvicorn dashboard.server:app` and visit http://127.0.0.1:8000/. The service serves the same interface, rebuilds the reference results at startup and computes user fits using the package benchmark. It sends selected solvent names and energies to POST /fit. The application does not save submitted data or add them to the atlas. Use the standalone file for private measurements.
+Connect the GitHub branch to a Render Web Service. Use the repository root and Python 3.12. Build with `pip install -r dashboard/requirements.txt` and start with `uvicorn dashboard.server:app --host 0.0.0.0 --port $PORT`. For local use run `python -m uvicorn dashboard.server:app` and visit http://127.0.0.1:8000/. The service serves the same interface, rebuilds the reference results at startup and computes user fits using the package benchmark. It sends selected calibration solvent names, constants and energies to POST /fit. The application does not save submitted data or add them to the atlas. Use the standalone file for private measurements.
 
 ## Calibration and recommendation rules
 
 Characterization in the browser and Streamlit starts with literature-based
-recommendations. Users can restore individual points. The sensitivity table
+recommendations. Physical exclusions flag protic solvents. Data-driven exclusions are recomputed from the published measurements when rebuilding the dashboard. Users can restore individual points. The sensitivity table
 shows how adding one unchecked solvent or removing one checked solvent changes
 χ and E_vac. A refit requires at least three remaining points. Uploaded data
 never enter the published reference set. The Python analysis API continues
@@ -60,7 +82,7 @@ across candidates, convert the inferred t = αₙ(ε) to
 α₁ = (1 + n)t / [2 + (n − 1)t]. No physical clipping is applied. The
 outside column counts t outside [0, 1). This check does not impose ε ≥ nᵣ².
 Near singular inversions can yield extreme errors. The scan covers 0 to
-10 by 0.01 and 10 to 50 by 0.1. The fitted n is dimensionless and distinct
+1 inclusive in steps of 0.01. The fitted n is dimensionless and distinct
 from nᵣ. Production fits keep n = 1.
 
 Each objective averages absolute errors over solvents, then equally over

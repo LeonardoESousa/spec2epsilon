@@ -41,11 +41,11 @@ def render_atlas():
                    "Test-only selections below do not change this comparison.")
         st.dataframe(report, hide_index=True)
     with st.expander("Response denominator"):
-        st.caption("Same n in both terms. Recommended solvents only. Test error is evaluated "
+        st.caption("Same n in [0, 1] in both terms. Recommended solvents only. Test error is evaluated "
                    "by leaving out each source group during tuning. Calibration uses n = 1.")
         st.dataframe([dict(metric=k, best_n=v["n"], fixed=v["baseline"], nested=v["nested"])
                       for k,v in stats_n.items() if isinstance(v, dict)], hide_index=True)
-        st.line_chart(curve.loc[curve.n <= 4].set_index("n")["alpha"])
+        st.line_chart(curve.set_index("n")["alpha"])
         _download("Download scan", curve, "denominator.csv")
     omit = right.multiselect("Test only (exclude from calibration)", sorted(solvents().Solvent))
     try:
@@ -140,7 +140,7 @@ def render_atlas():
         st.markdown("Nile Red from [Samsonova et al.](https://doi.org/10.1134/S0030400X14010196). "
                     "DMPA is archived only pending solvent identification. Protic solvents can "
                     "introduce specific interactions. Use the test-only selector to assess them.")
-        st.caption("L01–L04 add seven literature series. Open Probe fits for DOI links. "
-                   "The two L02 aqueous peaks are archived separately due to band ambiguity.")
+        st.caption("L01–L13 record additional literature series. Open Probe fits for DOI links. "
+                   "See exclude_reason for ambiguous bands and mixtures.")
         st.dataframe(raw, hide_index=True, width="stretch")
         _download("Download published peaks", raw, "published.csv")

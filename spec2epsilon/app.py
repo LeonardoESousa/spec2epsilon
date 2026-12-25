@@ -3,7 +3,7 @@
 # Streamlit + Plotly app for spec2epsilon
 from spec2epsilon.atlas_view import GUIDE, render_atlas, diagnostics
 from spec2epsilon.advice import default_selection, sensitivity
-from spec2epsilon.atlas import published
+from spec2epsilon.atlas import published, _lookup, solvents as reference_solvents
 from spec2epsilon.atlas import standardize, reliability
 # - LaTeX labels via global MathJax v2 injection
 # - Modebar download tuned for decent publication defaults
@@ -300,8 +300,16 @@ with TAB_RES:
         defaults = default_selection(finite_epsilon_solvents, report)
         skipped = sorted(set(finite_epsilon_solvents) - set(defaults))
         if skipped:
-            st.caption("Default exclusions (protic or empirical) · " + ", ".join(skipped) +
-                       ". Select a solvent to restore it.")
+            lookup = _lookup()
+            refs = reference_solvents()
+            protic = set(refs.loc[refs.protic, "Solvent"])
+            physical = [s for s in skipped if lookup.get(s.strip().casefold(), (s,))[0] in protic]
+            empirical = [s for s in skipped if s not in physical]
+            if physical:
+                st.caption("Physical exclusions (protic) · " + ", ".join(physical))
+            if empirical:
+                st.caption("Data-driven exclusions · " + ", ".join(empirical))
+            st.caption("Select any excluded solvent to restore it.")
         selected_solvents = st.multiselect(
             "Solvents",
             options=finite_epsilon_solvents,
