@@ -45,6 +45,17 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 #method .equation{background:#edf7f5;border-left:3px solid #08786d;padding:10px 6px;text-align:center;font:clamp(16px,4.7vw,21px)/1.6 Georgia,serif}
 #method sub{font-size:.72em}
 #method .citation{border-top:1px solid #dce4e7;padding-top:16px;overflow-wrap:anywhere}
+#peakList>div,.entryRow{display:grid;grid-template-columns:minmax(0,1fr) 82px 40px;gap:5px;margin:7px 0}
+.entryRow{grid-template-columns:minmax(0,1fr) 82px}
+#manual input,#manual select{min-width:0;width:100%;padding:7px;font-size:16px;border:1px solid #cad7db;border-radius:6px}
+#manual button,.entryActions button,#jumpFilm,#calc{min-height:44px}
+.entryActions{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.entryActions button[aria-pressed=true]{background:#e2f5ef;color:#07594d;border-color:#147d70}
+#entryError{color:#94370f;margin:8px 0}
+#output,#films{scroll-margin:12px}
+#work p{margin:8px 0 12px}
+#calc{margin-top:8px}
+#example{color:#086f67}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button><button>Theory</button></nav>
@@ -60,6 +71,11 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 <p>For each solvent, convert the peak wavelength λ in nm to energy E ≈ 1240 / λ in eV. Fit a straight line using at least three solvents of known ε and nᵣ.</p>
 <div class="equation">E = E<sub>vac</sub> − χ (2α<sub>st</sub> − α<sub>opt</sub>)</div>
 <p>The intercept E<sub>vac</sub> estimates the vacuum emission energy. The negative of the slope, χ, measures how strongly the probe responds to its environment. Both are in eV. The ± values give one standard error of the fit.</p>
+<h2>Why 2α<sub>st</sub> − α<sub>opt</sub>?</h2>
+<p>Think of emission as a vertical drop between two energy levels. In the model’s charge-transfer limit, the medium has relaxed around the excited probe, lowering the starting level by χ α<sub>st</sub>. When the photon leaves, the fast polarization readjusts but the slow polarization still surrounds the probe as if it were excited.</p>
+<p>This mismatch leaves the ground state <i>above</i> its relaxed energy by the solvent reorganization energy χ (α<sub>st</sub> − α<sub>opt</sub>). A lower starting level and a higher final level both reduce the photon energy.</p>
+<div class="equation">E<sub>vac</sub> − E = χ α<sub>st</sub> + χ (α<sub>st</sub> − α<sub>opt</sub>)<br>= χ (2α<sub>st</sub> − α<sub>opt</sub>)</div>
+<p>If ε = nᵣ², there is no slow response and the second contribution vanishes.</p>
 <h2>Estimate a film’s permittivity</h2>
 <p>Measure the same probe’s emission energy E in the film. Calculate α<sub>opt</sub> from the film’s refractive index, then solve for the static response and ε.</p>
 <div class="equation">α<sub>st</sub> = ½ [(E<sub>vac</sub> − E) / χ + α<sub>opt</sub>]<br>ε = (1 + α<sub>st</sub>) / (1 − α<sub>st</sub>)</div>
@@ -679,11 +695,75 @@ function bindNemo(molecule,f,p){
 }
 
 installTips()
+const exampleSample=sample
+let lastManual=null,manual=false,manualFit=false,draftName='',draftUnit='nm',draftRows=[['',''],['',''],['','']]
+function setupEntry(){
+ const area=$('manual'),list=$('peakList')
+ function show(){
+  area.hidden=!manual
+  $('csvBox').hidden=manual
+  $('enterPeaks').setAttribute('aria-pressed',manual)
+  $('useCSV').setAttribute('aria-pressed',!manual)
+  $('intro').textContent=!edited&&!manual?'Nile Red example loaded. Explore the fit below or enter your own peaks.':manual?'Choose at least three solvents spanning a range of polarities. We supply ε and nᵣ.':'Upload a CSV or paste two columns with a header, such as Solvent,My probe. Use one solvent and peak per line.'
+ }
+ const options=refs.slice().sort((a,b)=>a.Solvent.localeCompare(b.Solvent)).map(r=>'<option value="'+esc(r.Solvent).replaceAll('"','&quot;')+'">'+esc(r.Solvent)+(run.omit.includes(r.Solvent)?' (excluded by default)':'')+'</option>').join('')
+ function rows(){
+  list.replaceChildren()
+  draftRows.forEach((row,i)=>{
+   const line=document.createElement('div')
+   line.innerHTML='<select aria-label="Solvent '+(i+1)+'"><option value="">Solvent</option>'+options+'</select><input aria-label="Peak '+(i+1)+'" type="number" step="any" inputmode="decimal" placeholder="'+draftUnit+'"><button aria-label="Remove peak '+(i+1)+'">×</button>'
+   const [sol,peak,remove]=line.children
+   sol.value=row[0];peak.value=row[1]
+   sol.onchange=()=>{row[0]=sol.value}
+   peak.oninput=()=>{row[1]=peak.value}
+   remove.onclick=()=>{draftRows.splice(i,1);rows();invalidate()}
+   list.append(line)
+  })
+ }
+ function invalidate(){
+  manualFit=false
+  request++
+  $('selection').replaceChildren()
+  $('output').replaceChildren()
+  $('entryError').textContent=''
+ }
+ $('probeName').value=draftName
+ $('probeName').oninput=e=>{draftName=e.target.value}
+ $('peakUnit').value=draftUnit
+ $('peakUnit').onchange=e=>{draftUnit=e.target.value;rows()}
+ area.oninput=invalidate
+ $('addPeak').onclick=()=>{draftRows.push(['','']);rows();list.lastChild.firstChild.focus()}
+ $('enterPeaks').onclick=()=>{if(!manual){manual=true;invalidate();show();$('probeName').focus()}}
+ $('useCSV').onclick=()=>{if(manual){manual=false;invalidate();show();if(!backend||!edited)calc()}}
+ $('example').onclick=()=>{
+  if((edited||!exampleFilms)&&!confirm('Replace the current CSV and film rows with the Nile Red example?'))return
+  manual=false;manualFit=false;edited=false;sample=exampleSample;films=demoFilms();exampleFilms=true;importedFrom=null;skip=new Set(run.omit);render()
+ }
+ $('calc').onclick=async()=>{
+  if(manual){
+   const data=draftRows.filter(([s,v])=>s||v)
+   const fail=msg=>{$('entryError').textContent=msg}
+   if(data.some(([s,v])=>!s||!(+v>0)))return fail('Choose a solvent and enter a positive peak in each row, or remove the incomplete row.')
+   if(data.some(([,v])=>(+v>100)!==(draftUnit==='nm')))return fail('Check the units. Use wavelengths above 100 nm or energies up to 100 eV.')
+   if(new Set(data.map(r=>r[0])).size<data.length)return fail('Use each solvent only once.')
+   if(data.length<3)return fail('Enter peaks for at least three different solvents.')
+   const text=[['Solvent',draftName.trim()||'My probe'],...data].map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n')
+   if(text!==sample){
+    if(edited&&sample!==lastManual&&!confirm('Replace the current CSV with the peaks you entered?'))return
+    lastManual=text;$('paste').value=text;$('paste').dispatchEvent(new Event('input'))}
+  }
+  manualFit=manual
+  await calc()
+  if(tab===3&&$('output')?.firstChild)$('output').scrollIntoView({block:'start'})
+ }
+ rows();show()
+}
 function upload(){
- panel.innerHTML='<div id="work"><div><h2>Emission peaks</h2><p>Paste solvent names and peaks for one probe. Use at least three selected solvents. Values above 100 are read as nm, others as eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
- $('combined').onclick=()=>csv(combinedExample(['1-Mes']),'solution_and_films');$('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
- $('file').onchange=async e=>{if(e.target.files.length){sample=await e.target.files[0].text();$('paste').value=sample;$('paste').oninput();if(!backend)calc()}}
- $('calc').onclick=calc;if(!backend||!edited)calc()
+ panel.innerHTML='<div id="work"><div><h2>1. Add solution peaks</h2><p id="intro"></p><div class="entryActions"><button id="enterPeaks">Enter peaks</button><button id="useCSV">CSV</button><button id="example">Load example</button></div><div id="manual" hidden><div class="entryRow"><label>Probe<input id="probeName" placeholder="My probe"></label><label>Unit<select id="peakUnit"><option>nm</option><option>eV</option></select></label></div><div id="peakList"></div><button id="addPeak">+ Add solvent</button></div><div id="csvBox"><p>Use at least three solvents. Values above 100 mean nm, others mean eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea></div><div id="entryError" role="alert"></div><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
+ $('combined').onclick=()=>csv(combinedExample(['1-Mes']),'solution_and_films');$('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;$('intro').textContent=manual?$('intro').textContent:'Check the solvent names and peaks, then fit the emission.';request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
+ $('file').onchange=async e=>{if(e.target.files.length){sample=await e.target.files[0].text();$('paste').value=sample;$('paste').dispatchEvent(new Event('input'));if(!backend)await $('calc').onclick()}}
+ setupEntry()
+ if((!manual||manualFit)&&(!backend||!edited))calc()
 }
 async function calc(){
  const id=++request
@@ -699,7 +779,7 @@ async function calc(){
  const all=p
  document.querySelectorAll('#chips input').forEach(el=>el.onchange=()=>{let name=all[el.dataset.i].solvent;el.checked?skip.delete(name):skip.add(name);calc()})
  p=p.filter(r=>!skip.has(r.solvent))
- if(p.length<3){$('output').innerHTML='<div class="note">'+message+'</div>Select at least three solvents to fit.';return}
+ if(p.length<3){$('output').innerHTML='<div class="note">'+message+'</div>Select at least three solvents in the calibration set above or add more measurements. Some solvents are excluded by default.';return}
  if(Math.max(...p.map(r=>r.x))-Math.min(...p.map(r=>r.x))<1e-10)throw Error('Choose a wider range of solvent responses.')
  let f
  if(backend){
@@ -716,11 +796,14 @@ async function calc(){
  if(p.length>=4){p.forEach(r=>r.error=err(r,fit(p.filter(t=>r!==t))));f.MAE_meV=1000*sum(p,r=>Math.abs(r.error))/p.length;if(f.total>1e-20)f.Q2=1-sum(p,r=>r.error**2)/f.total}
  f.reliability=f.Q2==null?'Insufficient data':f.Q2>=.8?'Strong':f.Q2>=.5?'Moderate':'Weak'
  }
- $('output').innerHTML=message+'<button id="review">View evidence</button><br><br>'+plot(f,p)+'<div id="films"></div><h2>Calibration data</h2>'+table(['Solvent','ε','nᵣ','Energy (eV)','Held-out error (meV)'],p.map(r=>[r.solvent,r.epsilon,r.nr,fmt(r.energy,3),fmt(r.error*1000)]))+effects(all,p,f)
+ $('output').innerHTML='<div class="flex"><h2>2. Check the fit</h2><button id="jumpFilm">Estimate film ε ↓</button></div><p>'+esc(p[0].probe)+' · '+p.length+' selected solvents. '+(p.length<4?'Add a fourth solvent to check predictive accuracy with Q².':'Q² measures how well the fit predicts omitted peaks. Values closer to 1 are better.')+'</p>'+message+'<button id="review">View evidence</button><br><br>'+plot(f,p)+'<div id="films"></div><h2>Calibration data</h2>'+table(['Solvent','ε','nᵣ','Energy (eV)','Held-out error (meV)'],p.map(r=>[r.solvent,r.epsilon,r.nr,fmt(r.energy,3),fmt(r.error*1000)]))+effects(all,p,f)
  bindNemo(p[0].probe||"molecule",f,p)
  filmPanel(p,f)
+ $('jumpFilm').onclick=()=>$('films').scrollIntoView({block:'start'})
+ $('films').querySelector('h2').textContent='3. Estimate film ε'
+ $('films').querySelector('h2').parentElement.insertAdjacentHTML('afterend','<p>Optional. Use the same probe in the film. Enter its emission peak and the film refractive index nᵣ. The estimate updates as you type.</p>')
  $('review').onclick=()=>{tab=4;$('orig').selectedIndex=0;render()}
- }catch(e){if(id===request)$('output').textContent=e.message}
+ }catch(e){if(id===request)$('output').textContent=e.message+(e.message.startsWith('Unknown reference solvent')?' — Check Data & constants for accepted names.':'')}
 }
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#theory'||tab===7){tab=location.hash==='#theory'?7:3;render()}
