@@ -39,11 +39,35 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 .fitActions{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}
 #saveNemo{min-height:44px}#nemoNote{overflow-wrap:anywhere;min-width:0;font-size:13px;color:#466070}
 @media(max-width:520px){.fitNumbers span:nth-child(-n+2){grid-column:1/-1}}
+#method{max-width:70ch;margin:auto;line-height:1.6}
+#method h2:not(:first-child){margin-top:1.1em}
+#method p{margin:.55em 0}
+#method .equation{background:#edf7f5;border-left:3px solid #08786d;padding:10px 6px;text-align:center;font:clamp(16px,4.7vw,21px)/1.6 Georgia,serif}
+#method sub{font-size:.72em}
+#method .citation{border-top:1px solid #dce4e7;padding-top:16px;overflow-wrap:anywhere}
 </style>
 <header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
-<main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button></nav>
+<main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button><button>Theory</button></nav>
 <article id="metrics"></article><div class="flex" id="settings"><select aria-label="Constants" id="orig"><option>Literature constants</option><option>Source constants where available</option></select></div>
 <section id="panel"></section>
+<template id="theoryContent">
+<div id="method">
+<h2>Why the emission peak shifts</h2>
+<p>When a donor–acceptor probe is excited, charge moves within the molecule. A polar medium can stabilize this charge-transfer state more than the ground state, shifting fluorescence to longer wavelengths. During emission, electronic polarization responds quickly while slower molecular orientations remain effectively frozen.</p>
+<h2>Calibrate the probe</h2>
+<p>The model describes the static response with the relative permittivity ε and the fast optical response with the squared refractive index nᵣ². Both enter through the same function.</p>
+<div class="equation">α(z) = (z − 1) / (z + 1)<br>α<sub>st</sub> = α(ε) &nbsp; · &nbsp; α<sub>opt</sub> = α(nᵣ²)</div>
+<p>For each solvent, convert the peak wavelength λ in nm to energy E ≈ 1240 / λ in eV. Fit a straight line using at least three solvents of known ε and nᵣ.</p>
+<div class="equation">E = E<sub>vac</sub> − χ (2α<sub>st</sub> − α<sub>opt</sub>)</div>
+<p>The intercept E<sub>vac</sub> estimates the vacuum emission energy. The negative of the slope, χ, measures how strongly the probe responds to its environment. Both are in eV. The ± values give one standard error of the fit.</p>
+<h2>Estimate a film’s permittivity</h2>
+<p>Measure the same probe’s emission energy E in the film. Calculate α<sub>opt</sub> from the film’s refractive index, then solve for the static response and ε.</p>
+<div class="equation">α<sub>st</sub> = ½ [(E<sub>vac</sub> − E) / χ + α<sub>opt</sub>]<br>ε = (1 + α<sub>st</sub>) / (1 − α<sub>st</sub>)</div>
+<p>The dashboard samples both fitted parameters together and reports the median ε for draws with α<sub>opt</sub> ≤ α<sub>st</sub> &lt; 1. Small χ or α<sub>st</sub> near 1 amplifies errors. The estimate describes the probe’s local environment. Hydrogen bonding, aggregation or a different emitting state can shift the peak independently of bulk ε.</p>
+<h2 class="citation">Cite as</h2>
+<p>Fernando Teixeira Bueno, Pedro Henrique de Oliveira Neto, and Leonardo Evaristo de Sousa. <a href="https://doi.org/10.1021/acs.jpclett.5c03806" target="_blank" rel="noopener">Determining Static Dielectric Constants from Fluorescence Spectra</a>. <i>J. Phys. Chem. Lett.</i> <b style="font:inherit;font-weight:700">2026</b>, <i>17</i> (11), 3163–3169. DOI 10.1021/acs.jpclett.5c03806.</p>
+</div>
+</template>
 <footer>Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, weak below 0.50. These provisional thresholds describe emission prediction only. Check χ and its uncertainty before inferring ε.<br><br>
 <a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains measurements with unresolved solvents or bands outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
 <script>
@@ -62,17 +86,20 @@ const backend=false
 $('mode').textContent=backend?'PYTHON SERVICE':'OFFLINE EDITION'
 let recommendedFits=false, ratingFilter="", probeSet
 let edited=false,request=0,skip=new Set(runs[0].omit)
-let tab=3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Nile Red\nCyH,554\nCCl4,575\nTol,572\nEtOAc,593\nAcetone,613\nEtOH,639\nDMSO,634\nWater,666'
+let tab=location.hash==='#theory'?7:3,run,inside=false,min=3,probe='D03 · 1-Mes',sample='Solvent,Nile Red\nCyH,554\nCCl4,575\nTol,572\nEtOAc,593\nAcetone,613\nEtOH,639\nDMSO,634\nWater,666'
 function render(){
  request++
  run=runs[tab===3?0:$('orig').selectedIndex]
  $('metrics').style.display=tab===3||tab===2||tab>=5?'none':'grid'
- $('title').textContent=tab===3?'Characterization':tab===6?'Film atlas':'Solvent atlas'
- $('subtitle').textContent=tab===6?'Compare independent solution calibrations for the same host.':tab===3?'Calibrate a probe in solution and estimate film permittivity from its emission.':'Explore the evidence behind the calibration.'
+ $('title').textContent=tab===7?'Theory':tab===3?'Characterization':tab===6?'Film atlas':'Solvent atlas'
+ $('subtitle').textContent=tab===7?'From fluorescence peaks to static dielectric constants.':tab===6?'Compare independent solution calibrations for the same host.':tab===3?'Calibrate a probe in solution and estimate film permittivity from its emission.':'Explore the evidence behind the calibration.'
  $('metrics').innerHTML=run.metrics.map((v,i)=>'<div><small>'+['Series','Atlas peaks','Median R²','Median Q²','Median MAE'][i]+'</small><b>'+v+(i==4?' meV':'')+'</b></div>').join('')
- document.querySelectorAll('nav button').forEach((b,i)=>{let n=[3,4,0,1,2,5,6][i];b.className=n===tab?'active':'';b.onclick=()=>{tab=n;render()}})
- $('settings').style.display=tab<2||tab>=4?'flex':'none'
- if(tab===0){
+ document.querySelectorAll('nav button').forEach((b,i)=>{let n=[3,4,0,1,2,5,6,7][i];b.className=n===tab?'active':'';b.onclick=()=>{
+  if(n===7||tab===7)history.replaceState(null,'',n===7?'#theory':location.href.split('#')[0])
+  tab=n;render()}})
+ $('settings').style.display=tab<2||(tab>=4&&tab<7)?'flex':'none'
+ if(tab===7)panel.replaceChildren($('theoryContent').content.cloneNode(true))
+ else if(tab===0){
  panel.innerHTML='<h2>Median absolute prediction error</h2><p>Each bar summarizes one held-out prediction per series. Gold marks fewer than three source groups.</p><div class="flex"><label><input type=checkbox id="interp"> Interpolation only</label><label>Minimum sources <select id="min">'+[1,2,3,4,5,6,7,8,9,10].map(v=>'<option>'+v+'</option>').join('')+'</select></label></div><div id="chart"></div>'
  $('interp').checked=inside;$('min').value=min
  $('interp').onchange=e=>{inside=e.target.checked;bars()};$('min').onchange=e=>{min=+e.target.value;bars()};bars()
@@ -695,5 +722,8 @@ async function calc(){
  $('review').onclick=()=>{tab=4;$('orig').selectedIndex=0;render()}
  }catch(e){if(id===request)$('output').textContent=e.message}
 }
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#theory'||tab===7){tab=location.hash==='#theory'?7:3;render()}
+})
 $('orig').onchange=render;render()
 </script></html>
