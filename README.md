@@ -263,6 +263,21 @@ specified in the constants_origin column.
 These entries are numerical transcriptions. Refer to the linked publications
 for experimental conditions, attribution and original data terms.
 
+The [Takeda, Data and Monkman collection](spec2epsilon/data/takeda_data_monkman_v1.csv) adds 116 numerical observations in 23 solution-emission series from eight articles. Experimental conditions (where established), source table or figure and row-level review flags accompany the data. A saturated cyclohexane measurement and the four short-wave PSeZ control points remain archived but are excluded from calibration.
+
+| Source | Selected emission data |
+| --- | --- |
+| [10.1002/chem.202202702](https://doi.org/10.1002/chem.202202702), Table 1 | Compound 1, steady-state hybrid CT (1e-5 M, 400 nm excitation) |
+| [10.1002/asia.202001173](https://doi.org/10.1002/asia.202001173), Table 1 | Meta macrocycle m-1 (1e-5 M; saturated cyclohexane exception) |
+| [10.1039/c6sc04863c](https://doi.org/10.1039/c6sc04863c), Table 1 | Nonbridged DPA–DBPHZ–DPA 4; compound 3 omitted because its band may switch character |
+| [10.1002/chem.202101654](https://doi.org/10.1002/chem.202101654), Table 1 | IDB–DBPHZ–IDB and ISB–DBPHZ–ISB, dilute solution |
+| [10.1039/D1TC05730H](https://doi.org/10.1039/D1TC05730H), Figure 3 printed labels | SiAz 3,11 and SiPh2 2,12 isomers, with source excitation wavelengths |
+| [10.1039/D1TC02635F](https://doi.org/10.1039/D1TC02635F), Table 1 | PSeZ–DBPHZ–PSeZ ax–ax short-wave band (LE/weak CT control); separate 644 nm CT emission in toluene and total PLQY kept in metadata |
+| [10.1021/acs.jpcc.9b01458](https://doi.org/10.1021/acs.jpcc.9b01458), Table 1 | Five carbazole–dicyanobenzene derivatives; use printed peak energies in eV, not onsets or converted wavelengths; missing MeCN for 4CzTPN-tBu8 omitted |
+| [10.1039/D6TC00518G](https://doi.org/10.1039/D6TC00518G), Table 5 | 0A–J dilute phenanthroimidazoles; first-listed peak used for the authors' Stokes-shift convention; alternative vibronic peaks and total ambient PLQYs kept as metadata |
+
+The LE and hybrid LE/CT phenanthroimidazole series provide negative/control evidence for the reliability assessment; inclusion does not imply suitability for dielectric inversion. These entries are numerical transcriptions, not reproduced figures or article text. Their original experimental data terms and attribution remain with the linked publications.
+
 ### Solvent references
 
 The offline lookup uses Winget et al., [Minnesota Solvent Descriptor Database](https://comp.chem.umn.edu/solvation/mnsddb.pdf)
@@ -274,6 +289,7 @@ For triacetin use ε = 7.2 at 20 °C from Dean’s Handbook of Organic Chemistry
 [reported nD20 range 1.429–1.432](https://www.sigmaaldrich.com/US/en/product/sial/74103).
 For 1,2-propanediol use [ε = 32.0](https://doi.org/10.3390/membranes12121236)
 with ε temperature unspecified here and [n = 1.432 at 20 °C](https://www.merckmillipore.com/deepweb/assets/sigmaaldrich/product/documents/613/186/p1009pis.pdf).
+For 2-methyltetrahydrofuran use ε = 6.97 at 25 °C from the [solvent selection guide](https://www.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/115/677/greener_solvent_alternatives.pdf#page=4) and n = 1.406 at 20 °C from the [product data sheet](https://www.furan.com/assets/uploads/2022/08/Product-data-sheet-2-Methyltetrahydrofuran-1.pdf#page=3).
 Hexane and dioxane refer to n-hexane and 1,4-dioxane. These defaults do
 not establish the experimental conditions of the peak measurements.
 Prefer measured constants for other temperatures or compositions.

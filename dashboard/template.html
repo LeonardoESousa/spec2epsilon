@@ -56,8 +56,9 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 #work p{margin:8px 0 12px}
 #calc{margin-top:8px}
 #example{color:#086f67}
+.brandline{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.brandline small{float:none;margin-top:0;text-align:right}
 </style>
-<header><main><small><span id="mode"></span></small><strong>spec<em>2</em>epsilon</strong><h1 id="title"></h1><p id="subtitle"></p></main></header>
+<header><main><div class="brandline"><strong>spec<em>2</em>epsilon</strong><small><span id="package-version" title="Package version used to build this dashboard">vPACKAGE_VERSION</span> · <span id="mode"></span></small></div><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button><button>Theory</button></nav>
 <article id="metrics"></article><div class="flex" id="settings"><select aria-label="Constants" id="orig"><option>Literature constants</option><option>Source constants where available</option></select></div>
 <section id="panel"></section>
@@ -144,7 +145,7 @@ function render(){
  $('probe').onchange=e=>{probe=e.target.value;show()}
  chooseProbe()
  }else if(tab===2){
- panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><div id="refs"></div>'
+ panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol and 2-methyltetrahydrofuran sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><div id="refs"></div>'
  ;($('find').oninput=()=>{$('refs').innerHTML=table(['Solvent','ε','nᵣ','Protic','Aliases'],refs.filter(r=>(r.Solvent+' '+r.aliases).toLowerCase().includes($('find').value.toLowerCase())).map(r=>[r.Solvent,r.epsilon,r.nr,r.protic?'Yes':'No',r.aliases.replaceAll('|',', ')]))})()
  }else if(tab===4)advice();else if(tab===5)scan();else if(tab===6)filmAtlas();else upload()
 }

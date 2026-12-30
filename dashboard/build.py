@@ -1,6 +1,8 @@
 """Run python -m dashboard.build from the repository root."""
 import json
+from html import escape
 from pathlib import Path
+from spec2epsilon.__version__ import __version__ as package_version
 from spec2epsilon.atlas import benchmark, published, solvent_stats, solvents
 from spec2epsilon.advice import recommendations, exclusions
 from spec2epsilon.denominator import profile
@@ -43,6 +45,7 @@ def render(server=False):
     template = (ROOT / "template.html").read_text(encoding="utf8")
     scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js", "nemo.js"))
     return template.replace("/* FILM_JS */", scripts).replace(
+        "PACKAGE_VERSION", escape(package_version)).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))
 
 

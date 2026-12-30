@@ -4,6 +4,7 @@ Solvent,epsilon,nr,aliases,epsilon_K,nr_K,reference,protic
 "1,4-Dioxane",2.2099,1.4224,Dioxane|Diox,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
 1-Butanol,17.332,1.3993,n-BuOH|1BuOH|n-butanol,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
 1-Propanol,20.524,1.385,n-PrOH|n-propanol|1PrOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
+2-Methyltetrahydrofuran,6.97,1.406,2-MeTHF|2-MTHF|2-methyl-THF|MeTHF,298,293,https://www.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/115/677/greener_solvent_alternatives.pdf#page=4 ; https://www.furan.com/assets/uploads/2022/08/Product-data-sheet-2-Methyltetrahydrofuran-1.pdf#page=3,False
 2-Propanol,19.264,1.3776,IPA|isopropanol|i-PrOH|2PrOH,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,True
 Acetone,20.493,1.3588,Ace|propanone,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False
 Acetonitrile,35.688,1.3442,MeCN|ACN,298,293,https://comp.chem.umn.edu/solvation/mnsddb.pdf,False

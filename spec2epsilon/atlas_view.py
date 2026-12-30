@@ -127,7 +127,7 @@ def render_atlas():
     with reference:
         st.markdown("**Literature defaults** · [Minnesota Solvent Descriptor Database]"
                     "(https://comp.chem.umn.edu/solvation/mnsddb.pdf), ε at 298 K and nᴅ at 293 K "
-                    "(nominal). Triacetin uses Dean’s Handbook and a representative nᴅ at 293 K.")
+                    "(nominal). Triacetin uses Dean’s Handbook and a representative nᴅ at 293 K; see the CSV for 1,2-propanediol and 2-methyltetrahydrofuran sources.")
         ref = solvents()
         _download("Download references and aliases", ref, "constants.csv")
         st.dataframe(ref, hide_index=True, width="stretch")

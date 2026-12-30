@@ -82,7 +82,7 @@ for details, or focus it and press Enter. Close with the button or Escape.
 
 ## GitHub Pages
 
-In Settings → Pages, select Deploy from a branch, gh-pages and / (root), then Save. Only the generated HTML is required. Check the URL displayed in Settings. Peak fitting runs in JavaScript on the device. Python builds the published benchmarks and recommendations ahead of time.
+In Settings → Pages, select Deploy from a branch, gh-pages and / (root), then Save. Only the generated HTML is required. Check the URL displayed in Settings. Peak fitting runs in JavaScript on the device. Python builds the published benchmarks and recommendations ahead of time. The header shows the package version imported by the builder (rather than the latest PyPI release); the Python service imports the version when it starts.
 
 After adding data under spec2epsilon/data, classify each new reference solvent in the protic column. From the repository root run
 
