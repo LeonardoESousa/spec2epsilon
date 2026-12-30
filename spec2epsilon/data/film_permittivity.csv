@@ -1,0 +1,6 @@
+host,epsilon,reported_uncertainty,approximate,material,conditions,citation,doi
+PS,2.80,,yes,Pure polystyrene film,LCR measurement at 100 Hz–1 MHz,Yang et al. (2019) Fig. 4,10.3390/polym11040638
+PMMA,3.00,,no,Pristine PMMA,1 kHz at 25 °C,Gross et al. (2007),10.1016/j.eurpolymj.2006.12.012
+Zeonex,2.30,,no,ZEONEX RS420,ASTM D150 at 1 MHz,Miyazawa (2013) Table 1,10.5104/jiep.16.394
+CBP,2.62,0.03,no,CBP film,Capacitance plateau from 20 Hz to 100 kHz,Matsushima et al. (2011) Table 1,10.1016/j.orgel.2011.01.001
+CBP,2.72,,no,CBP film,Capacitance measurement (frequency for this value unspecified),Noguchi et al. (2012) Table I,10.1063/1.4724349

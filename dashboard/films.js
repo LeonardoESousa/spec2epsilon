@@ -236,6 +236,7 @@ function filmAtlas(){
  const source=$('fxSource'),host=$('fxHost'),out=$('fxResults')
  function redraw(){
   const local=source.selectedIndex===1
+  $('fxNr').disabled=!host.value
   const selected=(local?privateFilms:published).filter(t=>!host.value||host.value===t.host)
   $('fxCSV').disabled=!selected.length
   if(!selected.length){out.textContent='Choose a combined CSV below.';return}
@@ -254,14 +255,15 @@ function filmAtlas(){
   const rows=results.filter(r=>r.epsilon!=null)
   const distinct=new Set(rows.map(r=>r.probe)).size
   const spread=Math.max(...rows.map(r=>r.epsilon))-Math.min(...rows.map(r=>r.epsilon))
-  const message=!host.value?'Select a host for weighting. Each composition is separate.':distinct>1?distinct+' probes · spread across filtered film medians Δε = '+fmt(spread,2):'A comparison requires two different probes with valid estimates.'
-  out.innerHTML=summary+'<div class="why data">'+message+'</div>'+results.map(r=>
+  const message=!host.value?'Select a host to inspect weights and individual results. Each composition is separate.':distinct>1?distinct+' probes · spread across filtered film medians Δε = '+fmt(spread,2):'A comparison requires two different probes with valid estimates.'
+  out.innerHTML=filmComparison(results,host.value,local)+summary+'<div class="why data">'+message+'</div>'+results.map(r=>
    '<div class="film"><div class="filmStats"><strong>'+esc(r.host)+' · '+esc(r.probe)+'</strong><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
    '<div>Direct ε '+fmt(r.direct_epsilon,2)+' · lower bound '+fmt(r.nr==null?null:r.nr**2,3)+'</div>'+
    '<small>'+esc(r.sample)+' · '+fmt(r.peak, r.unit==='nm'?1:3)+' '+r.unit+' · nᵣ '+(r.nr??'—')+' · '+(r.dye_mass_mg?r.dye_mass_mg+' mg · ':'')+(r.probe_wt_pct!=null?r.probe_wt_pct+' wt% · ':'')+r.solvents+' solvents · '+fmt(r.rejected_pct,2)+'% rejected</small>'+
    (r.warning?'<div class="caution">'+tips(r.warning.split(' · '))+'</div>':'')+
    (r.exclude_reason?'<small>'+esc(r.exclude_reason)+'</small>':'')+(r.review_flag?'<small>'+esc(r.review_flag)+'</small>':'')+'</div>').join('')+
    table(['Probe','Host','χ (eV)','Eᵥₐ꜀ (eV)','Film DOI'],results.map(r=>[r.probe,r.host,fmt(r.chi,3),fmt(r.E_vac,3),r.film_doi||'User data']))
+  if($('fxReferences'))$('fxReferences').onclick=()=>csv(filmReferences.filter(r=>!host.value||r.host===host.value),'measured_permittivity')
   $('fxCSV').onclick=()=>csv(results,'film_comparison')
  }
  function reload(){
@@ -269,7 +271,7 @@ function filmAtlas(){
   const groups=source.selectedIndex?privateFilms:published
   const hosts=[...new Set(groups.map(t=>t.host))]
   host.replaceChildren(new Option('All hosts',''),...hosts.map(h=>new Option(h,h)))
-  host.value=hosts.find(h=>new Set(groups.filter(t=>t.host===h).map(t=>t.probe)).size>1)||''
+  if(source.selectedIndex)host.value=hosts.find(h=>new Set(groups.filter(t=>t.host===h).map(t=>t.probe)).size>1)||''
   redraw()
  }
  $('fxExample').onclick=()=>csv(combinedExample(['1-Mes','DCM2']),'combined_probes')

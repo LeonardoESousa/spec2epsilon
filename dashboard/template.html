@@ -57,6 +57,46 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 #calc{margin-top:8px}
 #example{color:#086f67}
 .brandline{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.brandline small{float:none;margin-top:0;text-align:right}
+.fc{margin:18px 0;--probe:#00786d;--ref:#7846a4;overflow-wrap:anywhere}
+.fc p,.fcCitation{font-size:14px;color:#425d6d;margin:8px 0}
+.fcKey,.fcHead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:600}
+.fcKey span{display:flex;align-items:center;gap:6px}
+.fcKey i,.fcDot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--probe)}
+.fcWarn{--probe:#b5470e}
+.fcPool:before,.fcRef:before{content:"";height:16px;border-left:2px dashed #142f40}
+.fcRef:before{border-left:3px solid var(--ref)}
+.fcPurple{color:var(--ref);font-weight:600}
+.fcGroup{margin:16px 0 22px}
+.fcHead{background:#edf4f6;padding:8px 10px;border-radius:6px}
+.fcHead h3{margin:0;font-size:18px}
+.fcRow{display:grid;grid-template-columns:24% 1fr 66px 78px;gap:9px;align-items:stretch;text-align:right;font-size:14px}
+.fcRow>div:first-child,.fcRow>span{padding:7px 0;align-self:center}
+.fcRow>div:first-child{text-align:left}
+.fcRange{display:block;color:#526a77;font-size:12px}
+.fcRow:not(.fcLabels)>span:last-child{color:var(--probe)}
+.fcLabels{color:#496370;font-size:13px}
+.fcTrack{position:relative;min-height:32px}
+.fcTrack span{position:absolute}
+.fcTick,.fcDot{top:50%;transform:translate(-50%,-50%)}
+.fcDot{box-shadow:0 0 0 1.5px white}
+.fcGrid,.fcMeasured,.fcWeighted{height:100%;border-left:1px solid #dfe7ea}
+.fcMeasured{border-left:2px solid var(--ref)}
+.fcWeighted{border-left:2px dashed #142f40}
+.fcInterval{height:3px;background:var(--probe);top:calc(50% - 1.5px)}
+.fc .fcFloor{color:#914008}
+.fcCitation{border-top:1px solid #dce5ea;padding-top:8px}
+@media(max-width:670px){
+ .fcRow{grid-template-columns:minmax(0,1fr) 56px 66px;gap:0 6px;font-size:13px}
+ .fcRow>div:first-child{grid-row:1;grid-column:1/4;display:flex;justify-content:space-between;gap:6px;padding:6px 0 0}
+ .fcRange{white-space:nowrap}
+ .fcTrack{grid-column:1;grid-row:2}
+ .fcRow.fcLabels>div:first-child{display:none}
+ .fcRow>span{grid-row:2}
+ .fcTick{font-size:11px;white-space:nowrap}
+ .fcTrack{margin-inline:6px}
+ .fcRow:not(.fcLabels){border-bottom:1px solid #eef2f4}
+ .fcHead{gap:4px 12px}
+}
 </style>
 <header><main><div class="brandline"><strong>spec<em>2</em>epsilon</strong><small><span id="package-version" title="Package version used to build this dashboard">vPACKAGE_VERSION</span> · <span id="mode"></span></small></div><h1 id="title"></h1><p id="subtitle"></p></main></header>
 <main><nav><button>Characterization</button><button>Recommendations</button><button>Solvent errors</button><button>Probe fits</button><button>Data & constants</button><button>Denominator</button><button>Film atlas</button><button>Theory</button></nav>
@@ -88,7 +128,7 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 <footer>Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, weak below 0.50. These provisional thresholds describe emission prediction only. Check χ and its uncertainty before inferring ε.<br><br>
 <a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains measurements with unresolved solvents or bands outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
 <script>
-const [runs,refs,peaks]=DATA_JSON
+const [runs,refs,peaks,filmReferences]=DATA_JSON
 const unpack=t=>t.data.map(row=>Object.fromEntries(t.columns.map((k,i)=>[k,row[i]])))
 const raw=unpack(peaks)
 for(const r of runs){r.p=unpack(r.p);r.recommended.p=unpack(r.recommended.p)}

@@ -167,3 +167,21 @@ sample = points[~points.solvent.isin(exclusions(report))]
 summary, curve, folds = profile(sample)
 print(summary)
 ```
+
+### Comparing with electrical measurements
+
+The Film atlas opens with a shared logarithmic ε scale for the contributing
+preparations in each host. Select one host for a closer look. Where no
+pooling is possible, the single-host view shows available individual
+predictions. Medians and central 68% intervals use accepted draws, while
+the dashed line pools direct responses before filtering. The two can
+therefore differ even when the displayed medians agree.
+
+The purple lines come from `spec2epsilon/data/film_permittivity.csv`.
+Literature CSV exports conditions, DOI and any reported uncertainty.
+These are independent finite-frequency measurements of reference samples.
+They never enter fits, weighting or bounds. Only exact published host labels
+are matched. No match is inferred for uploaded films or PS blends.
+The RS420 value is grade-specific and lies below the default Zeonex
+floor of 1.55². Compare sample grades and measured optical indices before
+attributing that difference to the model.
