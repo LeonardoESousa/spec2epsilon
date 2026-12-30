@@ -22,6 +22,10 @@ assert.deepEqual(groups.map(t=>t.points.length),[1,0])
 assert.equal(films[0].name,'Host')
 assert.throws(()=>readComparison('Solvent,epsilon,nr,A,B\nPS,,,600,2.0'))
 assert.equal(filmEstimates(groups,[])[0].epsilon,null)
+const diagnostic=filmEstimates([{...groups[0],nr:1.55,exclude_reason:'Ambiguous PL/EL peak'}],[])[0]
+assert.equal(diagnostic.epsilon,null)
+assert.equal(diagnostic.warning,'Diagnostic only')
+assert.equal(diagnostic.accepted,0)
 assert.equal(parseFilms('Film,eV,nr\n"Host, A",2.0,1.4')[0].unit,'eV')
 const fit = {chi:0.25, E_vac:3}
 const p = [0.25,0.5,1,1.25].map(x => ({x,energy:3-0.25*x}))

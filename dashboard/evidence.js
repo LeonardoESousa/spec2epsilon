@@ -8,6 +8,7 @@ const criteria={
  'No physical samples':'No draw gives finite ε ≥ nᵣ². Check the calibration, film peak, units and refractive index.',
  'Nonpositive χ':'A flat or inverted slope cannot support the assumed positive response.',
  'Insufficient calibration':'At least three usable solution peaks at distinct responses are needed for a fit. Four are needed to check predictions on held-out solvents.',
+ 'Diagnostic only':'The source reports a peak, but its assignment or aggregation/preparation conditions do not support dielectric inversion. Retained as evidence; never pooled, even with an index override.',
  'Missing nᵣ':'The source does not supply a working film index here. Select a host and enter nᵣ to calculate a scenario.',
  'No validation':'At least four calibration solvents and a nonsingular fit in every holdout are required for weighting.',
  'Loading shift':'A higher dye loading coincides with a red shift in the same nominal host. Check aggregation, reabsorption, morphology and local polarity. Two points cannot identify a mechanism.',

@@ -7,7 +7,7 @@ class PublishedSeriesTests(unittest.TestCase):
         raw=published()
         new=raw[raw.collection=="takeda_data_monkman_v1"]
         self.assertEqual((len(new),new.series.nunique(),new.source.nunique()),(116,23,8))
-        existing=raw[raw.collection!="takeda_data_monkman_v1"]
+        existing=raw[(raw.collection!="takeda_data_monkman_v1") & raw.epsilon.notna()]
         self.assertFalse(set(new.source.str.casefold())&set(existing.source.str.casefold()))
         self.assertEqual(new.exclude_reason.ne("").sum(),5)
         self.assertEqual(new.unit.eq("eV").sum(),19)
@@ -20,6 +20,25 @@ class PublishedSeriesTests(unittest.TestCase):
         self.assertEqual((peak.unit,peak.peak,peak.energy),("eV",2.58,2.58))
         ether=solvents().set_index("Solvent").loc["2-Methyltetrahydrofuran"]
         self.assertEqual((ether.epsilon,ether.nr,ether.protic),(6.97,1.406,False))
+
+    def test_film_collection(self):
+        raw=published()
+        films=raw[raw.collection=="takeda_data_monkman_films_v1"]
+        self.assertEqual((len(films), films.series.nunique(), films.film_doi.nunique()), (43,17,7))
+        self.assertTrue(films.epsilon.isna().all())
+        self.assertTrue(films.host.notna().all())
+        self.assertFalse(films.duplicated(["series","Solvent"]).any())
+        self.assertEqual(films.exclude_reason.ne("").sum(),15)
+        self.assertTrue(films.loc[films.exclude_reason.ne(""),"nr"].isna().all())
+        cbp=films[films.Solvent.str.contains("PL/EL correspondence",regex=False)]
+        self.assertEqual(len(cbp),10)
+        self.assertTrue(cbp.exclude_reason.ne("").all())
+        self.assertTrue(cbp.nr.isna().all())
+        peak=films[(films.probe=="4CzIPN")&(films.probe_wt_pct==1)].iloc[0]
+        self.assertEqual((peak.unit,peak.peak),("eV",2.48))
+        sia=films[(films.probe.str.startswith("SiAz"))&(films.host=="Zeonex")].iloc[0]
+        self.assertEqual((sia.peak,sia.film_doi),(481, "10.1021/acsami.0c17295"))
+        self.assertTrue(sia.band.startswith("prompt"))
 
     def test_expanded_atlas_recommendations(self):
         from spec2epsilon.advice import default_selection, recommendations

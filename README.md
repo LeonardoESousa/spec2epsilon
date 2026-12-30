@@ -304,3 +304,43 @@ Check for overlap with earlier collections. Keep only one active version of
 each collection. Classify new solvents in the protic column. Register aliases and constants in solvents.csv,
 document the source and version any change to existing working values.
 Run `python -m unittest discover -s tests` and inspect the atlas before release.
+
+### Additional film evidence (Takeda, Data and Monkman)
+
+[Film peak collection](spec2epsilon/data/takeda_data_monkman_films_v1.csv)
+adds 43 film measurements linked to 17 existing solution series via
+`film_metadata.csv`. The static dielectric constant is blank on every film
+row. The existing Zeonex and CBP assumption of nᵣ = 1.55 is retained where
+a default estimate is appropriate; this is not a measured sample index.
+DPEPO and TCTA require a supplied index. Approximate peaks read from plots
+are explicitly marked with their reading resolution; the uncertainty
+is metadata, not an extra uncertainty model in the film inversion.
+
+- [Izumi et al.](https://doi.org/10.1002/asia.202001173), Fig. 6:
+  m-1 prompt fluorescence in Zeonex and CBP.
+- [Izumi et al.](https://doi.org/10.1002/chem.202101654), Fig. 5:
+  dominant steady-state film emission of IDB/ISB. LE and CT contributions
+  are distinct, so the peaks are not interpreted as a pure CT shift.
+- [SiAz](https://doi.org/10.1021/acsami.0c17295), Fig. 3:
+  prompt/assigned singlet emission, not the longer-wavelength RTP band.
+  [Hosono et al.](https://doi.org/10.1039/D1TC05730H), Table 1:
+  corresponding 2,12-isomer film maxima in three hosts.
+- [Goto et al.](https://doi.org/10.1039/D1TC02635F), Fig. 5:
+  short-wave LE emission of PSeZ as a diagnostic control, without a valid
+  solution fit.
+- [Etherington et al.](https://doi.org/10.1021/acs.jpcc.9b01458), Fig. 3
+  and Table 2: loading series of 4CzIPN in Zeonex and neat pristine/annealed
+  films. The 3–10 wt% aggregate-sensitive and neat samples are retained as
+  diagnostic evidence, not used as host dielectric estimates.
+- [Krawiec et al.](https://doi.org/10.1039/D6TC00518G), Fig. 6 and
+  Table 6: ten Zeonex PL maxima. The ten CBP wavelengths are recorded
+  as reported values from the combined photoluminescence/device table;
+  because independent PL versus EL peak assignment is not explicit, they
+  are diagnostic-only pending verification against the PL spectra. No
+  CBP PLQY is assigned to 0I because the table and figure disagree.
+
+Diagnostic-only rows carry an `exclude_reason` and appear in Film atlas
+without inversion or a contribution to weighted estimates, even if a common
+index is supplied. The 715 solution calibration points and 99 fitted
+series are unchanged. No onset or device-only peak is substituted for
+an independently assigned fluorescence maximum.

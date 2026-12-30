@@ -202,7 +202,8 @@ function filmEstimates(groups,omit){
   const {host,probe,series,peak,unit,nr,probe_wt_pct,film_doi}=t
   const row={host,probe,series,peak,unit,nr,probe_wt_pct,film_doi,solvents:p.length,chi:null,E_vac:null,direct_epsilon:null,
    epsilon:null,p16:null,p84:null,rejected_pct:null,accepted:0,warning:''}
-  Object.assign(row,{sample:t.Solvent||host,dye_mass_mg:t.dye_mass_mg,nr_origin:t.constants_origin||'Input or deposit',alpha:null,alpha_error:null,weak:false})
+  Object.assign(row,{sample:t.Solvent||host,dye_mass_mg:t.dye_mass_mg,nr_origin:t.constants_origin||'Input or deposit',alpha:null,alpha_error:null,weak:false,source_table:t.source_table||'',band:t.band||'',peak_method:t.peak_method||'',approx_peak_uncertainty:t.approx_peak_uncertainty||'',review_flag:t.review_flag||'',exclude_reason:t.exclude_reason||''})
+  if(row.exclude_reason)return {...row,warning:'Diagnostic only'}
   if(!(nr>=1&&Number.isFinite(nr)))return {...row,warning:'Missing nᵣ'+(p.length<3?' · Insufficient calibration':'')}
   if(p.length<3||Math.max(...p.map(r=>r.x))-Math.min(...p.map(r=>r.x))<1e-10)
    return {...row,warning:'Insufficient calibration'}
@@ -258,7 +259,8 @@ function filmAtlas(){
    '<div class="film"><div class="filmStats"><strong>'+esc(r.host)+' · '+esc(r.probe)+'</strong><strong>ε '+fmt(r.epsilon,2)+'</strong><span>68% interval '+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
    '<div>Direct ε '+fmt(r.direct_epsilon,2)+' · lower bound '+fmt(r.nr==null?null:r.nr**2,3)+'</div>'+
    '<small>'+esc(r.sample)+' · '+fmt(r.peak, r.unit==='nm'?1:3)+' '+r.unit+' · nᵣ '+(r.nr??'—')+' · '+(r.dye_mass_mg?r.dye_mass_mg+' mg · ':'')+(r.probe_wt_pct!=null?r.probe_wt_pct+' wt% · ':'')+r.solvents+' solvents · '+fmt(r.rejected_pct,2)+'% rejected</small>'+
-   (r.warning?'<div class="caution">'+tips(r.warning.split(' · '))+'</div>':'')+'</div>').join('')+
+   (r.warning?'<div class="caution">'+tips(r.warning.split(' · '))+'</div>':'')+
+   (r.exclude_reason?'<small>'+esc(r.exclude_reason)+'</small>':'')+(r.review_flag?'<small>'+esc(r.review_flag)+'</small>':'')+'</div>').join('')+
    table(['Probe','Host','χ (eV)','Eᵥₐ꜀ (eV)','Film DOI'],results.map(r=>[r.probe,r.host,fmt(r.chi,3),fmt(r.E_vac,3),r.film_doi||'User data']))
   $('fxCSV').onclick=()=>csv(results,'film_comparison')
  }

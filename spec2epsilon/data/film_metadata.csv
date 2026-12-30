@@ -35,3 +35,46 @@ P03 · NBN 9b,Zeonex,Zeonex,1.0,10.1039/d6sc06593g
 P03 · NBN 9b,DPEPO,DPEPO,10.0,10.1039/d6sc06593g
 D01 · DCJTB,PMMA concentrator L3,PMMA,,10.1016/j.solener.2015.03.012
 D01 · DCJTB,PMMA concentrator L5,PMMA,,10.1016/j.solener.2015.03.012
+TDM02 · m-1 meta macrocycle,"Zeonex (5 ns prompt, approx.)",Zeonex,1,10.1002/asia.202001173
+TDM02 · m-1 meta macrocycle,"CBP (5 ns prompt, approx.)",CBP,10,10.1002/asia.202001173
+TDM04 · IDB–DBPHZ–IDB (1),"Zeonex (LE-dominated PL, approx.)",Zeonex,1,10.1002/chem.202101654
+TDM04 · IDB–DBPHZ–IDB (1),"CBP (LE-dominated PL, approx.)",CBP,10,10.1002/chem.202101654
+TDM05 · ISB–DBPHZ–ISB (2),"Zeonex (LE-dominated PL, approx.)",Zeonex,1,10.1002/chem.202101654
+TDM05 · ISB–DBPHZ–ISB (2),"CBP (LE-dominated PL, approx.)",CBP,10,10.1002/chem.202101654
+"TDM06 · SiAz 3,11-isomer (1)",Zeonex (prompt CT),Zeonex,1,10.1021/acsami.0c17295
+"TDM06 · SiAz 3,11-isomer (1)",CBP (singlet PL),CBP,10,10.1021/acsami.0c17295
+"TDM06 · SiAz 3,11-isomer (1)",DPEPO (singlet PL),DPEPO,10,10.1021/acsami.0c17295
+"TDM06 · SiAz 3,11-isomer (1)",TCTA (air-equilibrated singlet PL),TCTA,10,10.1021/acsami.0c17295
+"TDM07 · SiPh2 2,12-isomer (4)",Zeonex (Table 1 PL maximum),Zeonex,1,10.1039/D1TC05730H
+"TDM07 · SiPh2 2,12-isomer (4)",CBP (Table 1 PL maximum),CBP,10,10.1039/D1TC05730H
+"TDM07 · SiPh2 2,12-isomer (4)",TCTA (Table 1 PL maximum),TCTA,10,10.1039/D1TC05730H
+TDM08 · PSeZ–DBPHZ–PSeZ (ax–ax short-wave),"Zeonex (prompt LE, approx.)",Zeonex,1,10.1039/D1TC02635F
+TDM08 · PSeZ–DBPHZ–PSeZ (ax–ax short-wave),"CBP (prompt LE, approx.)",CBP,10,10.1039/D1TC02635F
+TDM09 · 4CzIPN,"Zeonex (0.3 wt%, approx.)",Zeonex,0.3,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,"Zeonex (0.6 wt%, approx.)",Zeonex,0.6,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,"Zeonex (1 wt%, CT peak)",Zeonex,1,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,"Zeonex (3 wt%, aggregate-sensitive, approx.)",Zeonex (aggregation control),3,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,"Zeonex (6 wt%, aggregate-sensitive, approx.)",Zeonex (aggregation control),6,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,"Zeonex (10 wt%, aggregate-sensitive, approx.)",Zeonex (aggregation control),10,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,Neat pristine (dropcast),Neat 4CzIPN,100,10.1021/acs.jpcc.9b01458
+TDM09 · 4CzIPN,Neat annealed (250 C),Neat 4CzIPN,100,10.1021/acs.jpcc.9b01458
+TDM14 · Phenanthroimidazole 0A,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM14 · Phenanthroimidazole 0A,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM15 · Phenanthroimidazole 0B,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM15 · Phenanthroimidazole 0B,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM16 · Phenanthroimidazole 0C,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM16 · Phenanthroimidazole 0C,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM17 · Phenanthroimidazole 0D,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM17 · Phenanthroimidazole 0D,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM18 · Phenanthroimidazole 0E,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM18 · Phenanthroimidazole 0E,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM19 · Phenanthroimidazole 0F,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM19 · Phenanthroimidazole 0F,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM20 · Phenanthroimidazole 0G,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM20 · Phenanthroimidazole 0G,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM21 · Phenanthroimidazole 0H,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM21 · Phenanthroimidazole 0H,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM22 · Phenanthroimidazole 0I,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM22 · Phenanthroimidazole 0I,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
+TDM23 · Phenanthroimidazole 0J,Zeonex (Table 6 PL),Zeonex,1,10.1039/D6TC00518G
+TDM23 · Phenanthroimidazole 0J,"CBP (Table 6; PL/EL correspondence, verify peak)",CBP,10,10.1039/D6TC00518G
