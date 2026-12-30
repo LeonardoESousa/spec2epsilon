@@ -156,6 +156,13 @@ function bars(){
 }
 function show(){let f=probeSet.f.find(r=>r.series===probe),p=probeSet.p.filter(r=>r.series===probe).sort((a,b)=>a.x-b.x)
  $('fit').innerHTML='<p>'+f.source.split(',').map(d=>'<a href="https://doi.org/'+d+'">'+d+'</a>').join(' · ')+'</p>'+plot(f,p)+table(['Solvent','ε','nᵣ','Peak','Error (meV)','Prediction'],p.map(r=>[r.solvent,r.epsilon,r.nr,r.peak+' '+r.unit,fmt(r.error_meV),r.error_meV==null?'—':r.extrapolation?'Extrapolation':'Interpolation']))
+ const notes=new Set(raw.filter(r=>r.series===probe&&r.epsilon!=null&&r.review_flag&&p.some(t=>t.solvent===r.Solvent)).map(r=>r.review_flag))
+ if(notes.size){
+  const note=document.createElement('div')
+  note.className='note'
+  note.textContent=[...notes].join(' ')
+  $('fit').firstElementChild.after(note)
+ }
  bindNemo(f.probe,f,p)
 }
 function parameter(value,error){

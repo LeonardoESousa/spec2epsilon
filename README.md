@@ -289,7 +289,7 @@ For triacetin use ε = 7.2 at 20 °C from Dean’s Handbook of Organic Chemistry
 [reported nD20 range 1.429–1.432](https://www.sigmaaldrich.com/US/en/product/sial/74103).
 For 1,2-propanediol use [ε = 32.0](https://doi.org/10.3390/membranes12121236)
 with ε temperature unspecified here and [n = 1.432 at 20 °C](https://www.merckmillipore.com/deepweb/assets/sigmaaldrich/product/documents/613/186/p1009pis.pdf).
-For 2-methyltetrahydrofuran use ε = 6.97 at 25 °C from the [solvent selection guide](https://www.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/115/677/greener_solvent_alternatives.pdf#page=4) and n = 1.406 at 20 °C from the [product data sheet](https://www.furan.com/assets/uploads/2022/08/Product-data-sheet-2-Methyltetrahydrofuran-1.pdf#page=3).
+For 2-methyltetrahydrofuran use ε = 6.97 at 25 °C from the [solvent selection guide](https://www.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/115/677/greener_solvent_alternatives.pdf#page=4) and a representative n = 1.406 within the 1.4046–1.4066 range at 20 °C from the [product data sheet](https://www.furan.com/assets/uploads/2022/08/Product-data-sheet-2-Methyltetrahydrofuran-1.pdf#page=3).
 Hexane and dioxane refer to n-hexane and 1,4-dioxane. These defaults do
 not establish the experimental conditions of the peak measurements.
 Prefer measured constants for other temperatures or compositions.
@@ -338,6 +338,25 @@ is metadata, not an extra uncertainty model in the film inversion.
   because independent PL versus EL peak assignment is not explicit, they
   are diagnostic-only pending verification against the PL spectra. No
   CBP PLQY is assigned to 0I because the table and figure disagree.
+
+### Film eligibility audit
+
+All 43 observations remain available. Of these, 28 are diagnostic only.
+In addition to the ten ambiguous CBP wavelengths and five aggregated or neat
+4CzIPN samples, this covers the following measurements.
+
+- Four IDB/ISB maxima in Zeonex and CBP (Fig. 5). The Zeonex peak is mainly
+  locally excited (LE). The CBP tail does not isolate a CT maximum.
+- Two PSeZ short-wave controls and the six Zeonex LE controls 0A–0D, 0F
+  and 0H. The latter remain in the solution benchmark.
+- SiPh2 in TCTA. Table 1 gives a phosphorescence lifetime and the PL
+  maximum is not assigned separately to fluorescence.
+
+For SiPh2 (4) in DMF the [author manuscript](https://ir.library.osaka-u.ac.jp/repo/ouka/all/98089/JMaterChemC_10_12_4905.pdf#page=4)
+gives 601 nm and 13% in both Fig. 3b and the text. The
+[published text](https://doi.org/10.1039/D1TC05730H) gives 615 nm and 6%.
+We retain the internally consistent figure series and flag this discrepancy.
+The film loadings are from [Figs. 4–5 of the preprint](https://chemrxiv.org/engage/chemrxiv/article-details/61a1945b8029916039f43c08).
 
 Diagnostic-only rows carry an `exclude_reason` and appear in Film atlas
 without inversion or a contribution to weighted estimates, even if a common

@@ -13,6 +13,9 @@ class PublishedSeriesTests(unittest.TestCase):
         self.assertEqual(new.unit.eq("eV").sum(),19)
         self.assertEqual(new.secondary_nm.notna().sum(),22)
         self.assertFalse(new.duplicated(["series","Solvent"]).any())
+        dmf=new[new.series.str.startswith("TDM07") & new.Solvent.eq("Dimethylformamide")].iloc[0]
+        self.assertEqual(dmf.peak,601)
+        self.assertIn("615 nm",dmf.review_flag)
         fits,points=benchmark(data=new)
         self.assertEqual((len(fits),len(points)),(22,111))
         self.assertFalse(points.probe.str.startswith("PSeZ").any())
@@ -28,7 +31,12 @@ class PublishedSeriesTests(unittest.TestCase):
         self.assertTrue(films.epsilon.isna().all())
         self.assertTrue(films.host.notna().all())
         self.assertFalse(films.duplicated(["series","Solvent"]).any())
-        self.assertEqual(films.exclude_reason.ne("").sum(),15)
+        self.assertEqual(films.exclude_reason.ne("").sum(),28)
+        controls=films.series.str[:5].isin(["TDM04","TDM05","TDM08","TDM14","TDM15","TDM16","TDM17","TDM19","TDM21"])
+        mixed=films.series.str.startswith("TDM07") & films.host.eq("TCTA")
+        self.assertEqual((controls.sum(),mixed.sum()),(18,1))
+        self.assertTrue(films.loc[controls|mixed,"exclude_reason"].ne("").all())
+        self.assertTrue(films.loc[films.series.str.startswith("TDM09") & films.host.eq("Zeonex"),"exclude_reason"].eq("").all())
         self.assertTrue(films.loc[films.exclude_reason.ne(""),"nr"].isna().all())
         cbp=films[films.Solvent.str.contains("PL/EL correspondence",regex=False)]
         self.assertEqual(len(cbp),10)
