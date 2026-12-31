@@ -70,7 +70,7 @@ function parseFilms(text){
   return {name:row[name],nr:row[nr],peak:row[peak],unit:unit==='ev'||(unit!=='nm'&&+row[peak]<=100)?'eV':'nm'}
  })
 }
-function calibration(text,filmTargets=null){
+function calibration(text,filmTargets=null,longWave=false){
  const [head,...rows]=csvLines(text),keys=head.map(k=>k.toLowerCase())
  const solvent=keys.indexOf('solvent'),eps=keys.indexOf('epsilon'),nr=keys.indexOf('nr')
  const peaks=keys.map((k,i)=>i).filter(i=>![solvent,eps,nr].includes(i))
@@ -90,10 +90,10 @@ function calibration(text,filmTargets=null){
   if(!ref)throw Error('Unknown reference solvent '+label)
   if(seen.has(ref.Solvent))throw Error('Repeated solvent '+ref.Solvent)
   seen.add(ref.Solvent)
-  const e=eps>=0?Number(row[eps]):ref.epsilon,index=row[nr]?Number(row[nr]):ref.nr
+  const e=eps>=0?Number(row[eps]):ref.epsilon,index=row[nr]?Number(row[nr]):longWave?(opticalData.get(ref.Solvent)?.n_inf??ref.nr):ref.nr
   if(!Number.isFinite(e)||!Number.isFinite(index)||e<1||index<1)throw Error('Check constants for '+label)
   const n=index**2
-  points.push({probe:head[idx],solvent:ref.Solvent,epsilon:e,nr:index,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v})
+  points.push({infinite:longWave&&!row[nr]&&opticalData.has(ref.Solvent),probe:head[idx],solvent:ref.Solvent,epsilon:e,nr:index,x:2*(e-1)/(e+1)-(n-1)/(n+1),energy:v>100?1240/v:v})
  }
  if(filmTargets)filmTargets.push(...targets)
  else if(targets.length&&importedFrom!==text){films=targets;exampleFilms=false;importedFrom=text}
@@ -230,7 +230,7 @@ function filmAtlas(){
  panel.innerHTML='<div class="flex"><h2>One host, different probes</h2><button id="fxCSV">Results CSV</button></div>'+
  '<p>Each probe uses its own solution fit. Select a host to compare the inferred ε and central 68% intervals after physical filtering. Direct ε uses the fitted coefficients before filtering. Differences can also reflect loading, preparation, local interactions or the assumed nᵣ.</p>'+
  '<div class="flex"><label>Data <select id="fxSource"><option>Published films</option><option>My CSV</option></select></label><label>Host <select id="fxHost"></select></label><label><input id="fxAll" type="checkbox"> Include all calibration solvents</label></div>'+
- '<label id="fxIndexLabel">Film nᵣ <select id="fxIndexMode"><option>Literature · 632.8 nm</option><option>Original atlas values</option></select></label> <label>Override nᵣ <input type="number" step="any" min="1" inputmode="decimal" id="fxNr" placeholder="As listed"></label><div id="fxOptical"></div><p id="fxNote"></p><div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
+ '<label id="fxIndexLabel">Optical inputs <select id="fxIndexMode"><option>Visible · films at 632.8 nm</option><option>Original atlas values</option><option>n∞ · films and solvents</option><option>n∞ · films only</option><option>n∞ · solvents only</option></select></label> <label>Override nᵣ <input type="number" step="any" min="1" inputmode="decimal" id="fxNr" placeholder="As listed"></label><div id="fxOptical"></div><p id="fxNote"></p><div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
  '<button id="fxExample">Combined CSV example</button> <input type="file" id="fxUpload" accept=".csv"><div id="fxError" role="alert"></div>'+
  '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. The weighted estimate combines direct α values using inverse prediction variance and a random-effects term for between-probe scatter. A value beyond the bounds is withheld. A probe needs at least four calibration solvents, positive holdout slopes, χ above two standard errors and physical samples. Diagnostic rows remain visible but never enter inversion or weighting, even with a common refractive index. The range is approximate and omits shared biases. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The original indices remain selectable. The literature option uses measured host indices at 632.8 nm. An override takes priority for the selected host. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
  const source=$('fxSource'),host=$('fxHost'),out=$('fxResults')
@@ -248,12 +248,17 @@ function filmAtlas(){
   if(field.validity.badInput||field.value&&!(index>=1)){$('fxCSV').disabled=true;out.textContent='Supply nᵣ ≥ 1.';return}
   $('fxNote').textContent=local?'User measurements.':({'PMMA':'Different preparations. Nile Red varies by PMMA grade and casting solvent. DCJTB samples are solar concentrators. The 555 → 561 nm red shift as dye mass rises from 2.08 to 8.33 mg merits a concentration check.','DPEPO':'The NBN probes have three or fewer usable solution peaks each. SiAz has a separate calibration.','Zeonex':'The optical benchmark uses E48R and the electrical benchmark uses RS420. NBN peaks are prompt fluorescence with at most three usable solution points per probe.'}[host.value]||'')
   const override=host.value&&field.value?index:null
-  const mode=!local&&$('fxIndexMode').selectedIndex===0
+  const choice=local?1:$('fxIndexMode').selectedIndex
+  const mode=choice!==1
   const omit=$('fxAll').checked?[]:run.omit
-  const results=filmEstimates(selected.map(t=>withIndex(t,mode,override)),omit)
+  const trials=selected.map(t=>opticalTrial(t,choice,override))
+  const results=filmEstimates(trials,omit)
+  results.forEach((r,i)=>{r.solvents_n_inf=trials[i].points.filter(p=>p.infinite&&!omit.includes(p.solvent)).length})
+
   const proxy=mode&&override==null&&(!host.value||host.value.startsWith('PS + '))
   $('fxOptical').innerHTML=local?'':(proxy?'<p>PS blends use pure PS as a proxy. No separate nᵣ was verified for each camphoric anhydride loading. <a target="_blank" rel="noopener" href="https://doi.org/10.1063/1.4799338">Blend context</a></p>':'')+
-    indexSources(host.value)+(!host.value?indexBenchmark(selected,omit):'')
+    dispersionNote(trials,choice,omit)+indexSources(host.value)+(!host.value?indexBenchmark(selected,omit):'')
+  if($('fxDisp'))$('fxDisp').onclick=()=>csv(dispersion,'dispersion')
   if($('fxIndexCSV'))$('fxIndexCSV').onclick=()=>csv(filmIndices.filter(r=>!host.value||r===hostIndex(host.value)),'film_indices')
   for(const r of results){
    const repeats=results.filter(t=>!t.exclude_reason&&t.host===r.host&&t.probe===r.probe)

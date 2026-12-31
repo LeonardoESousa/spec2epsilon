@@ -4,6 +4,7 @@ import csv
 from html import escape
 from pathlib import Path
 from spec2epsilon.__version__ import __version__ as package_version
+from spec2epsilon.dispersion import dispersion, cauchy
 from spec2epsilon.atlas import benchmark, published, solvent_stats, solvents
 from spec2epsilon.advice import recommendations, exclusions
 from spec2epsilon.denominator import profile
@@ -49,7 +50,13 @@ def render(server=False):
         row["reported_uncertainty"] = float(row["reported_uncertainty"] or 0) or None
     with (ROOT.parent / "spec2epsilon/data/film_indices.csv").open(encoding="utf8") as file:
         indices = list(csv.DictReader(file))
-    data = json.dumps([runs, records(solvents()), packed(published()), references, indices], ensure_ascii=False, separators=(",", ":"))
+    curves = dispersion()
+    for row in curves:
+        limits = list(map(float, row["wavelengths_um"].split()))
+        row["fit_632nm"] = (round(cauchy(row, 0.6328**-2), 5)
+                            if row["model"].startswith("Cauchy") and min(limits) <= 0.6328 <= max(limits)
+                            else None)
+    data = json.dumps([runs, records(solvents()), packed(published()), references, indices, curves], ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "template.html").read_text(encoding="utf8")
     scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js", "comparison.js", "indices.js", "nemo.js"))
     return template.replace("/* FILM_JS */", scripts).replace(

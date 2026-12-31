@@ -160,8 +160,12 @@ are retained for diagnostics and initially unchecked for characterization.
 
 Film atlas defaults to the [host refractive indices](spec2epsilon/data/film_indices.csv)
 at 632.8 nm. Switch to **Original atlas values** to reproduce the deposited
-indices described below. An index entered for a single host overrides either
-mode. Neither option changes uploaded samples or the raw measurements.
+indices described below. An index entered for a single host overrides the film
+index in every mode. The **n∞** options refit published solution series,
+extrapolate film indices, or do both. The Characterization checkbox affects
+only solvent lookups. Explicit indices and raw data stay unchanged.
+See [methods and paired validation](dashboard/README.md#effect-of-the-optical-index)
+and [dispersion inputs with DOIs](spec2epsilon/data/dispersion.csv).
 
 - [Sultanova et al.](https://doi.org/10.12693/APhysPolA.116.585) measured
   PS (1.587), PMMA (1.489) and Zeonex E48R (1.528) on polymer specimens.

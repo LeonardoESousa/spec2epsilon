@@ -100,7 +100,7 @@ def published():
     return merged
 
 
-def benchmark(standard=True, exclude=(), data=None):
+def benchmark(standard=True, exclude=(), data=None, *, electronic=False):
     """Return series fits and held-out predictions. Exclusions remain diagnostic targets."""
     raw = published() if data is None else data
     eligible = raw.epsilon.notna()
@@ -120,6 +120,10 @@ def benchmark(standard=True, exclude=(), data=None):
         raise ValueError("Invalid unit, peak or solvent constants")
     if standard:
         rows = standardize(rows)
+    if electronic:
+        from .dispersion import dispersion
+        indices = {r["name"]: r["n_inf"] for r in dispersion()}
+        rows["nr"] = rows.solvent.map(indices).fillna(rows.nr)
     rows["energy"] = np.where(rows.unit == "nm", 1240 / rows.peak, rows.peak)
     rows["x"] = 2*(rows.epsilon-1)/(rows.epsilon+1) - (rows.nr**2-1)/(rows.nr**2+1)
     rows["training"] = ~rows.solvent.isin(exclude)

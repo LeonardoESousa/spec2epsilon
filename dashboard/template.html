@@ -131,7 +131,8 @@ header{padding:18px 0 24px}h1{font-size:clamp(32px,5vw,48px);margin-top:12px}
 <footer>Emission reliability uses leave-one-solvent-out Q². Strong ≥ 0.80, moderate ≥ 0.50, weak below 0.50. These provisional thresholds describe emission prediction only. Check χ and its uncertainty before inferring ε.<br><br>
 <a href="https://doi.org/10.1021/acs.jpclett.5c03806">Method</a> · Adapted from <a href="https://doi.org/10.11583/DTU.30762743.v1">L. E. de Sousa, DTU (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://doi.org/10.1134/S0030400X14010196">Samsonova et al. (2014)</a>. See Probe fits for individual article DOIs. The archive retains measurements with unresolved solvents or bands outside the fits. Figures use 1240/λ for energies in eV.</footer></main>
 <script>
-const [runs,refs,peaks,filmReferences,filmIndices]=DATA_JSON
+const [runs,refs,peaks,filmReferences,filmIndices,dispersion]=DATA_JSON
+const opticalData=new Map(dispersion.map(d=>[d.name,d]))
 const unpack=t=>t.data.map(row=>Object.fromEntries(t.columns.map((k,i)=>[k,row[i]])))
 const raw=unpack(peaks)
 for(const r of runs){r.p=unpack(r.p);r.recommended.p=unpack(r.recommended.p)}
@@ -188,8 +189,9 @@ function render(){
  $('probe').onchange=e=>{probe=e.target.value;show()}
  chooseProbe()
  }else if(tab===2){
- panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol and 2-methyltetrahydrofuran sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><div id="refs"></div>'
- ;($('find').oninput=()=>{$('refs').innerHTML=table(['Solvent','ε','nᵣ','Protic','Aliases'],refs.filter(r=>(r.Solvent+' '+r.aliases).toLowerCase().includes($('find').value.toLowerCase())).map(r=>[r.Solvent,r.epsilon,r.nr,r.protic?'Yes':'No',r.aliases.replaceAll('|',', ')]))})()
+ panel.innerHTML='<div class="flex"><h2>Solvent reference</h2><input type=search id="find" placeholder="Search name or alias"></div><p>Nominal ε at 298 K and nᴅ at 293 K from the <a href="https://comp.chem.umn.edu/solvation/mnsddb.pdf">Minnesota database</a>. Triacetin uses 293 K for both values, from Dean’s Handbook and a representative <a href="https://www.sigmaaldrich.com/US/en/product/sial/74103">refractive index</a>. See the CSV for the 1,2-propanediol and 2-methyltetrahydrofuran sources.</p><button onclick="csv(refs,\'solvents\')">Constants CSV</button> <button onclick="csv(raw,\'published\')">All peaks & DOIs</button><p>n∞ estimates the electronic response. A dash means the visible index is retained.</p><button id="dispDownload">Dispersion data & DOIs</button><div id="refs"></div>'
+ $('dispDownload').onclick=()=>csv(dispersion,'dispersion')
+ ;($('find').oninput=()=>{$('refs').innerHTML=table(['Solvent','ε','nᴅ','n∞','Dispersion DOI','Protic','Aliases'],refs.filter(r=>(r.Solvent+' '+r.aliases).toLowerCase().includes($('find').value.toLowerCase())).map(r=>[r.Solvent,r.epsilon,r.nr,opticalData.get(r.Solvent)?.n_inf??'—',opticalData.get(r.Solvent)?.doi??'—',r.protic?'Yes':'No',r.aliases.replaceAll('|',', ')]))})()
  }else if(tab===4)advice();else if(tab===5)scan();else if(tab===6)filmAtlas();else upload()
 }
 function bars(){
@@ -342,22 +344,25 @@ function setupEntry(){
  }
  rows();show()
 }
+let useLongWave=false
 function upload(){
- panel.innerHTML='<div id="work"><div><h2>1. Add solution peaks</h2><p id="intro"></p><div class="entryActions"><button id="enterPeaks">Enter peaks</button><button id="useCSV">CSV</button><button id="example">Load example</button></div><div id="manual" hidden><div class="entryRow"><label>Probe<input id="probeName" placeholder="My probe"></label><label>Unit<select id="peakUnit"><option>nm</option><option>eV</option></select></label></div><div id="peakList"></div><button id="addPeak">+ Add solvent</button></div><div id="csvBox"><p>Use at least three solvents. Values above 100 mean nm, others mean eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea></div><div id="entryError" role="alert"></div><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
+ panel.innerHTML='<div id="work"><div><h2>1. Add solution peaks</h2><p id="intro"></p><div class="entryActions"><button id="enterPeaks">Enter peaks</button><button id="useCSV">CSV</button><button id="example">Load example</button></div><div id="manual" hidden><div class="entryRow"><label>Probe<input id="probeName" placeholder="My probe"></label><label>Unit<select id="peakUnit"><option>nm</option><option>eV</option></select></label></div><div id="peakList"></div><button id="addPeak">+ Add solvent</button></div><div id="csvBox"><p>Use at least three solvents. Values above 100 mean nm, others mean eV.</p><details><summary>CSV formats</summary><p>Use Solvent and one probe column, or Solvent, epsilon, nr and one probe. In the latter format, blank epsilon marks film rows. Film values can also be entered below the fit. Use Film atlas for multiple probe columns.</p></details><button id="combined">Combined CSV example</button><br><input id="file" type=file accept=".csv"><textarea id="paste" aria-label="CSV" rows="8"></textarea></div><label><input type="checkbox" id="longWave"> Use n∞ for solvent lookup</label><small> Explicit CSV indices and film inputs stay unchanged.</small><div id="entryError" role="alert"></div><button class="primary" id="calc">Fit emission</button><p><small>'+ (backend?'The server receives calibration solvents, constants and energies. Films stay on this device.':'Your data stay in this browser.')+'</small></p><div id="selection"></div></div><div id="output"></div></div>'
  $('combined').onclick=()=>csv(combinedExample(['1-Mes']),'solution_and_films');$('paste').value=sample;$('paste').oninput=e=>{if(exampleFilms||importedFrom!==null){films=[blankFilm()];exampleFilms=false;importedFrom=null}edited=true;$('intro').textContent=manual?$('intro').textContent:'Check the solvent names and peaks, then fit the emission.';request++;skip=new Set(runs[0].omit);$('selection').innerHTML='';sample=e.target.value;$('output').innerHTML=''}
  $('file').onchange=async e=>{if(e.target.files.length){sample=await e.target.files[0].text();$('paste').value=sample;$('paste').dispatchEvent(new Event('input'));if(!backend)await $('calc').onclick()}}
+ $('longWave').checked=useLongWave
+ $('longWave').onchange=e=>{useLongWave=e.target.checked;request++;$('output').replaceChildren();$('selection').replaceChildren();if(!manual&&!backend)calc()}
  setupEntry()
  if((!manual||manualFit)&&(!backend||!edited))calc()
 }
 async function calc(){
  const id=++request
  try{
- let p=calibration(sample)
+ let p=calibration(sample,null,useLongWave)
  if(p.length<3)throw Error('Include at least three solvents.')
  const reason=r=>refs.find(v=>v.Solvent===r.solvent).protic?'protic':run.advice.find(v=>v.name===r.solvent)?.decision||'Limited data'
  const defaults=p.filter(r=>run.omit.includes(r.solvent))
  const excluded=(physical)=>defaults.filter(r=>(reason(r)==='protic')===physical).map(r=>esc(r.solvent)+(skip.has(r.solvent)?'':' (restored)')).join(', ')||'None in this sample'
- const message='<div class="why"><strong>Physical exclusions</strong> · '+excluded(true)+'</div><div class="why data"><strong>Data-driven exclusions</strong> · '+excluded(false)+'</div>'
+ const message=(useLongWave?'<p>n∞ lookup · '+p.filter(r=>r.infinite).length+' of '+p.length+' peaks use extrapolation. Others retain visible or supplied values.</p>':'')+'<div class="why"><strong>Physical exclusions</strong> · '+excluded(true)+'</div><div class="why data"><strong>Data-driven exclusions</strong> · '+excluded(false)+'</div>'
  $('selection').innerHTML='<strong>Calibration set</strong><div id="chips">'+p.map((r,i)=>'<label><input type=checkbox data-i="'+i+'" '+(skip.has(r.solvent)?'':'checked')+'>'+esc(r.solvent)+(reason(r)==='Review'?' · review':run.omit.includes(r.solvent)?(reason(r)==='protic'?' · physical':' · data-driven'):'')+'</label>').join('')+'</div><p>Change the selection to refit.</p><button id="restore">Restore defaults</button>'
  $('restore').onclick=()=>{skip=new Set(run.omit);calc()}
  const all=p

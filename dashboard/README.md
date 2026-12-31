@@ -188,15 +188,53 @@ attributing that difference to the model.
 
 ### Effect of the optical index
 
-The Film nᵣ selector controls published rows only. Its reference data
-come from `spec2epsilon/data/film_indices.csv`. The deposited indices and
-the solvent calibration are unchanged. The results export includes the
-index origin, wavelength and DOI when a reference was used.
+**Optical inputs** applies to published films. Visible uses film_indices.csv
+at 632.8 nm and the selected solvent constants. Original retains the film
+indices from the deposit. Electronic-limit modes change the film, the
+calibration, or both. Each solution peak gets a new x before refitting.
+A user override takes priority for film n. Results CSV includes film source,
+wavelength or infinity, DOI and the number of substituted calibration inputs.
+Characterization can opt into the same solvent lookup. CSV values take
+priority. Other solvent views retain their original definitions.
 
-With all hosts selected, expand the agreement panel for a paired comparison.
-Both runs use the active solvent rules. Average electrical measurements for
-each host first and give each host equal weight. Only include a host in MAE
-if both pooled estimates meet the same physical bounds. This leaves PMMA,
-Zeonex and CBP under the default rules. The PS calculation falls just
-below the optical bound with nᵣ = 1.587. Retain the individual accepted-draw
-distributions and withhold the pooled result.
+The [dispersion table](../spec2epsilon/data/dispersion.csv) covers six
+reference hosts and 28 of 40 solvents. See the [calculation](../spec2epsilon/dispersion.py).
+Rows marked formula follow the public-domain [refractiveindex.info database](https://github.com/polyanskiy/refractiveindex.info-database)
+parameter order and give wavelength range endpoints in µm. For Sellmeier
+1 and 2, retain only electronic poles below 400 nm and add their strengths
+to the constant in n². Formula 5 gives the intercept in n, formula 3 in n²
+after dropping the empirical IR term. This is a clamped-nuclei estimate.
+Evaluating the entire infrared response at zero frequency would include
+nuclear motion.
+
+Cauchy rows give paired wavelengths and indices. Fit n against 1/λ² with
+degree 1 for short visible ranges and degree 2 for the broader polymer and
+CBP spectra and seven-line NBS reference. Use the intercept. CBP and TCTA
+use perpendicular components for comparison with through-film measurements.
+Figure readings are approximate, especially TCTA with a short fit window.
+Digits in exports support reproducibility and do not imply accuracy. Pure
+PS serves as a proxy for PS blends. Unmatched solvents retain their input
+values. Under default film rules these are 1,2-dichloroethane and
+2-methyltetrahydrofuran. No material is fitted to the electrical targets.
+
+With all published hosts selected, expand the agreement panel. Each host
+counts once after averaging electrical references. The default matched
+hosts are PMMA, Zeonex and CBP. PS fails the visible physical bound.
+Mean absolute error changes from 0.900 to 0.800 with both substitutions.
+Using the same optical curves at 632.8 nm gives a baseline of 0.824.
+The difference is largely a change in the CBP optical reference. Sample
+preparation, loading and optical dispersion uncertainty are outside the
+reported fit intervals. Keep visible inputs as the default pending further
+validation.
+
+For paired emission cross-validation use the same exclusions in both runs.
+
+```python
+from spec2epsilon.atlas import benchmark
+from spec2epsilon.advice import exclusions, recommendations
+
+omit = exclusions(recommendations(benchmark()[1]))
+for electronic in (False, True):
+    fits, points = benchmark(exclude=omit, electronic=electronic)
+    print(points.loc[points.training, "absolute_meV"].mean())
+```

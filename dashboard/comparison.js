@@ -33,7 +33,7 @@ function filmComparison(results, selected, local){
    (refs.length?'<span class="fcPurple">Measured ε '+refs.map(measured).join(' and ')+'</span>':'')+'</div>'
   if(rows.length){
    const optical=rows.find(r=>r.nr_doi)
-   html+='<p>nᵣ '+[...new Set(rows.map(r=>r.nr))].join(', ')+(optical?' at '+optical.nr_wavelength_nm+' nm · <a href="https://doi.org/'+optical.nr_doi+'" target="_blank" rel="noopener">'+optical.nr_doi+'</a>':'')+'</p>'
+   html+='<p>nᵣ '+[...new Set(rows.map(r=>r.nr))].join(', ')+(optical?(optical.nr_wavelength_nm==='infinity'?' · electronic limit':' at '+optical.nr_wavelength_nm+' nm')+' · <a href="https://doi.org/'+optical.nr_doi+'" target="_blank" rel="noopener">'+optical.nr_doi+'</a>':'')+'</p>'
    if(pooled&&!weighted)html+='<p class="fcFloor">The pooled result fails the physical bounds check. The dots show only accepted draws.</p>'
    const grid=ticks.map(x=>mark(x,'fcGrid')).join('')+refs.map(r=>mark(r.epsilon,'fcMeasured')).join('')+(weighted?mark(weighted,'fcWeighted'):'')
    html+='<div class="fcRow fcLabels"><div>Probe</div><div class="fcTrack">'+ticks.map(x=>mark(x,'fcTick',x)).join('')+'</div><span>Median</span><span>Rejected</span></div>'
