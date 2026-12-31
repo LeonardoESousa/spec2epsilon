@@ -182,6 +182,21 @@ Literature CSV exports conditions, DOI and any reported uncertainty.
 These are independent finite-frequency measurements of reference samples.
 They never enter fits, weighting or bounds. Only exact published host labels
 are matched. No match is inferred for uploaded films or PS blends.
-The RS420 value is grade-specific and lies below the default Zeonex
-floor of 1.55². Compare sample grades and measured optical indices before
+The RS420 value is grade-specific and lies below the E48R optical
+floor of 1.528². Compare sample grades and measured optical indices before
 attributing that difference to the model.
+
+### Effect of the optical index
+
+The Film nᵣ selector controls published rows only. Its reference data
+come from `spec2epsilon/data/film_indices.csv`. The deposited indices and
+the solvent calibration are unchanged. The results export includes the
+index origin, wavelength and DOI when a reference was used.
+
+With all hosts selected, expand the agreement panel for a paired comparison.
+Both runs use the active solvent rules. Average electrical measurements for
+each host first and give each host equal weight. Only include a host in MAE
+if both pooled estimates meet the same physical bounds. This leaves PMMA,
+Zeonex and CBP under the default rules. The PS calculation falls just
+below the optical bound with nᵣ = 1.587. Retain the individual accepted-draw
+distributions and withhold the pooled result.

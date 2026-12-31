@@ -200,7 +200,7 @@ function filmEstimates(groups,omit){
  return groups.map(t=>{
   const p=t.points.filter(r=>!omit.includes(r.solvent))
   const {host,probe,series,peak,unit,nr,probe_wt_pct,film_doi}=t
-  const row={host,probe,series,peak,unit,nr,probe_wt_pct,film_doi,solvents:p.length,chi:null,E_vac:null,direct_epsilon:null,
+  const row={host,probe,series,peak,unit,nr,nr_doi:t.nr_doi||"",nr_wavelength_nm:t.nr_wavelength_nm||"",probe_wt_pct,film_doi,solvents:p.length,chi:null,E_vac:null,direct_epsilon:null,
    epsilon:null,p16:null,p84:null,rejected_pct:null,accepted:0,warning:''}
   Object.assign(row,{sample:t.Solvent||host,dye_mass_mg:t.dye_mass_mg,nr_origin:t.constants_origin||'Input or deposit',alpha:null,alpha_error:null,weak:false,source_table:t.source_table||'',band:t.band||'',peak_method:t.peak_method||'',approx_peak_uncertainty:t.approx_peak_uncertainty||'',review_flag:t.review_flag||'',exclude_reason:t.exclude_reason||''})
   if(row.exclude_reason)return {...row,warning:'Diagnostic only'}
@@ -230,21 +230,31 @@ function filmAtlas(){
  panel.innerHTML='<div class="flex"><h2>One host, different probes</h2><button id="fxCSV">Results CSV</button></div>'+
  '<p>Each probe uses its own solution fit. Select a host to compare the inferred ε and central 68% intervals after physical filtering. Direct ε uses the fitted coefficients before filtering. Differences can also reflect loading, preparation, local interactions or the assumed nᵣ.</p>'+
  '<div class="flex"><label>Data <select id="fxSource"><option>Published films</option><option>My CSV</option></select></label><label>Host <select id="fxHost"></select></label><label><input id="fxAll" type="checkbox"> Include all calibration solvents</label></div>'+
- '<label>Optional common nᵣ <input type="number" step="any" min="1" inputmode="decimal" id="fxNr" placeholder="As listed"></label><p id="fxNote"></p><div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
+ '<label id="fxIndexLabel">Film nᵣ <select id="fxIndexMode"><option>Literature · 632.8 nm</option><option>Original atlas values</option></select></label> <label>Override nᵣ <input type="number" step="any" min="1" inputmode="decimal" id="fxNr" placeholder="As listed"></label><div id="fxOptical"></div><p id="fxNote"></p><div id="fxResults"></div><h2>Compare your own probes</h2><p>Use one CSV with Solvent, epsilon, nr and a column per probe. Leave epsilon blank for films. Leave missing peaks empty. Use distinct host names for different compositions. Peaks above 100 are nm, others eV. Your data stay in this browser.</p>'+
  '<button id="fxExample">Combined CSV example</button> <input type="file" id="fxUpload" accept=".csv"><div id="fxError" role="alert"></div>'+
- '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. The weighted estimate combines direct α values using inverse prediction variance and a random-effects term for between-probe scatter. A value beyond the bounds is withheld. A probe needs at least four calibration solvents, positive holdout slopes, χ above two standard errors and physical samples. Diagnostic rows remain visible but never enter inversion or weighting, even with a common refractive index. The range is approximate and omits shared biases. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The original deposit uses nᵣ = 1.55. PMMA literature additions use 1.49. For NBN, Zeonex uses 1.55 and DPEPO requires a supplied index. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
+ '<details><summary>Method and sources</summary><p>Use the same 10,000 paired draws per calibration as Characterization. Intervals include only fit uncertainty and are conditional on ε ≥ nᵣ². A high rejection fraction can shift the median upward near this boundary. The weighted estimate combines direct α values using inverse prediction variance and a random-effects term for between-probe scatter. A value beyond the bounds is withheld. A probe needs at least four calibration solvents, positive holdout slopes, χ above two standard errors and physical samples. Diagnostic rows remain visible but never enter inversion or weighting, even with a common refractive index. The range is approximate and omits shared biases. The solvent constants menu applies to published data. Uploaded constants are used as supplied.</p><p>PS is polystyrene. CA is camphoric anhydride by mass. The original indices remain selectable. The literature option uses measured host indices at 632.8 nm. An override takes priority for the selected host. Loading and original film DOIs are listed below. Illustrative Nile Red rows and cellular measurements are excluded.</p></details>'
  const source=$('fxSource'),host=$('fxHost'),out=$('fxResults')
  function redraw(){
   const local=source.selectedIndex===1
   $('fxNr').disabled=!host.value
+  $('fxIndexLabel').hidden=local
+  $('fxOptical').replaceChildren()
+  $('fxNote').textContent=''
   const selected=(local?privateFilms:published).filter(t=>!host.value||host.value===t.host)
   $('fxCSV').disabled=!selected.length
   if(!selected.length){out.textContent='Choose a combined CSV below.';return}
   const field=$('fxNr'),index=field.valueAsNumber
   field.disabled=!host.value
   if(field.validity.badInput||field.value&&!(index>=1)){$('fxCSV').disabled=true;out.textContent='Supply nᵣ ≥ 1.';return}
-  $('fxNote').textContent=local?'User measurements.':({'PMMA':'Different preparations. Nile Red varies by PMMA grade and casting solvent. DCJTB samples are solar concentrators. The 555 → 561 nm red shift as dye mass rises from 2.08 to 8.33 mg merits a concentration check.','DPEPO':'Enter a film index. The NBN probes have three or fewer usable solution peaks each. SiAz has a separate calibration.','Zeonex':'Assumed nᵣ = 1.55. NBN peaks are prompt fluorescence with at most three usable solution points per probe.'}[host.value]||'')
-  const results=filmEstimates(selected.map(t=>host.value&&field.value&&!t.exclude_reason?{...t,nr:index,constants_origin:'User override'}:t),$('fxAll').checked?[]:run.omit)
+  $('fxNote').textContent=local?'User measurements.':({'PMMA':'Different preparations. Nile Red varies by PMMA grade and casting solvent. DCJTB samples are solar concentrators. The 555 → 561 nm red shift as dye mass rises from 2.08 to 8.33 mg merits a concentration check.','DPEPO':'The NBN probes have three or fewer usable solution peaks each. SiAz has a separate calibration.','Zeonex':'The optical benchmark uses E48R and the electrical benchmark uses RS420. NBN peaks are prompt fluorescence with at most three usable solution points per probe.'}[host.value]||'')
+  const override=host.value&&field.value?index:null
+  const mode=!local&&$('fxIndexMode').selectedIndex===0
+  const omit=$('fxAll').checked?[]:run.omit
+  const results=filmEstimates(selected.map(t=>withIndex(t,mode,override)),omit)
+  const proxy=mode&&override==null&&(!host.value||host.value.startsWith('PS + '))
+  $('fxOptical').innerHTML=local?'':(proxy?'<p>PS blends use pure PS as a proxy. No separate nᵣ was verified for each camphoric anhydride loading. <a target="_blank" rel="noopener" href="https://doi.org/10.1063/1.4799338">Blend context</a></p>':'')+
+    indexSources(host.value)+(!host.value?indexBenchmark(selected,omit):'')
+  if($('fxIndexCSV'))$('fxIndexCSV').onclick=()=>csv(filmIndices.filter(r=>!host.value||r===hostIndex(host.value)),'film_indices')
   for(const r of results){
    const repeats=results.filter(t=>!t.exclude_reason&&t.host===r.host&&t.probe===r.probe)
    const loaded=repeats.filter(t=>t.dye_mass_mg>0).sort((a,b)=>a.dye_mass_mg-b.dye_mass_mg)
@@ -282,7 +292,7 @@ function filmAtlas(){
   e.target.value=''
  }
  source.onchange=reload
- host.onchange=()=>{$('fxNr').value='';redraw()}
+ $('fxIndexMode').onchange=host.onchange=()=>{$('fxNr').value='';redraw()}
  $('fxNr').oninput=$('fxAll').onchange=redraw
  reload()
 }

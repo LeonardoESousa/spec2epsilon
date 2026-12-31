@@ -47,9 +47,11 @@ def render(server=False):
     for row in references:
         row["epsilon"] = float(row["epsilon"])
         row["reported_uncertainty"] = float(row["reported_uncertainty"] or 0) or None
-    data = json.dumps([runs, records(solvents()), packed(published()), references], ensure_ascii=False, separators=(",", ":"))
+    with (ROOT.parent / "spec2epsilon/data/film_indices.csv").open(encoding="utf8") as file:
+        indices = list(csv.DictReader(file))
+    data = json.dumps([runs, records(solvents()), packed(published()), references, indices], ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "template.html").read_text(encoding="utf8")
-    scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js", "comparison.js", "nemo.js"))
+    scripts = "\n".join((ROOT / name).read_text(encoding="utf8") for name in ("films.js", "evidence.js", "comparison.js", "indices.js", "nemo.js"))
     return template.replace("/* FILM_JS */", scripts).replace(
         "PACKAGE_VERSION", escape(package_version)).replace(
         "API_MODE", json.dumps(server)).replace("DATA_JSON", data.replace("<", r"\u003c"))

@@ -1,0 +1,7 @@
+host,nr,wavelength_nm,reported_precision,material,citation,doi,table_url
+PS,1.587,632.8,0.001,Polystyrene optical polymer,Sultanova et al. (2009) Table,10.12693/APhysPolA.116.585,https://przyrbwn.icm.edu.pl/APP/PDF/116/a116z442.pdf#page=2
+PMMA,1.489,632.8,0.001,PMMA optical polymer,Sultanova et al. (2009) Table,10.12693/APhysPolA.116.585,https://przyrbwn.icm.edu.pl/APP/PDF/116/a116z442.pdf#page=2
+Zeonex,1.528,632.8,0.001,ZEONEX E48R optical polymer,Sultanova et al. (2009) Table,10.12693/APhysPolA.116.585,https://przyrbwn.icm.edu.pl/APP/PDF/116/a116z442.pdf#page=2
+CBP,1.80,632.8,0.01,CBP film on quartz,Aulika et al. (2025) via Paulsone et al. OPAL Table 1,10.1016/j.omx.2025.100419,https://www.sensorsportal.com/OPAL_2025/OPAL_2025_Proceedings.pdf#page=91
+DPEPO,1.65,632.8,0.01,DPEPO film on quartz,Aulika et al. (2025) via Paulsone et al. OPAL Table 1,10.1016/j.omx.2025.100419,https://www.sensorsportal.com/OPAL_2025/OPAL_2025_Proceedings.pdf#page=91
+TCTA,1.83,632.8,0.01,TCTA film on quartz,Aulika et al. (2025) via Paulsone et al. OPAL Table 1,10.1016/j.omx.2025.100419,https://www.sensorsportal.com/OPAL_2025/OPAL_2025_Proceedings.pdf#page=91

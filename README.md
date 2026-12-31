@@ -158,6 +158,20 @@ are retained for diagnostics and initially unchecked for characterization.
 
 ### Film measurements
 
+Film atlas defaults to the [host refractive indices](spec2epsilon/data/film_indices.csv)
+at 632.8 nm. Switch to **Original atlas values** to reproduce the deposited
+indices described below. An index entered for a single host overrides either
+mode. Neither option changes uploaded samples or the raw measurements.
+
+- [Sultanova et al.](https://doi.org/10.12693/APhysPolA.116.585) measured
+  PS (1.587), PMMA (1.489) and Zeonex E48R (1.528) on polymer specimens.
+- [Aulika et al.](https://doi.org/10.1016/j.omx.2025.100419) used ellipsometry
+  on evaporated films. We take CBP (1.80), DPEPO (1.65) and TCTA (1.83)
+  from the quartz column in [Paulsone et al., OPAL 2025, Table 1, p. 90](https://www.sensorsportal.com/OPAL_2025/OPAL_2025_Proceedings.pdf#page=91).
+- PS/CA blends use pure PS as a proxy based on the small variation
+  [reported for this series](https://doi.org/10.1063/1.4799338).
+  No preparation-specific values are assigned to neat 4CzIPN controls.
+
 [Film metadata](spec2epsilon/data/film_metadata.csv) joins the original blank-ε
 rows by series and target label. Only explicitly annotated films enter Film atlas.
 The deposit supplies the emission peaks and assumed nᵣ = 1.55. Loading values
@@ -185,8 +199,8 @@ carry the film DOI, which can differ from the calibration DOI.
   reported wavenumbers to nm as 10⁷/ν. Use the paper's assumed nᵣ = 1.49.
 - [NBN derivatives, Table 2](https://doi.org/10.1039/d6sc06593g).
   Prompt fluorescence only, 1 wt% in Zeonex and 10 wt% in DPEPO. Zeonex
-  uses the deposited 1-Mes index assumption. Supply nᵣ for DPEPO to test
-  a scenario. At most three usable solution points per calibration.
+  uses the 1-Mes assumption in original mode. DPEPO then needs a manual
+  index. At most three usable solution points per calibration.
 - [DCJTB, abstract and conclusions](https://doi.org/10.1016/j.solener.2015.03.012).
   PMMA luminescent solar concentrators L3 and L5. These are comparison
   samples with a different preparation from the spin-coated films. Dye
@@ -312,7 +326,7 @@ adds 43 film measurements linked to 17 existing solution series via
 `film_metadata.csv`. The static dielectric constant is blank on every film
 row. The existing Zeonex and CBP assumption of nᵣ = 1.55 is retained where
 a default estimate is appropriate; this is not a measured sample index.
-DPEPO and TCTA require a supplied index. Approximate peaks read from plots
+DPEPO and TCTA require a supplied index in original mode. Approximate peaks read from plots
 are explicitly marked with their reading resolution; the uncertainty
 is metadata, not an extra uncertainty model in the film inversion.
 
