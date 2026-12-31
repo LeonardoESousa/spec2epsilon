@@ -30,9 +30,16 @@ then ε = (1 + w)/(1 − w). The browser generates 10,000 seeded, correlated
 Gaussian draws of the fitted intercept and χ using the least-squares
 covariance. Each film uses the same draws. Only α₁(nᵣ²) ≤ w < 1 is
 accepted. The median and 16th and 84th percentiles are conditional on
-acceptance. High rejection can bias these estimates. Intervals account
-for fit uncertainty alone and omit peak error, refractive index uncertainty
-and model mismatch. A flat or negative fitted χ disables prediction.
+acceptance. Each draw must also have positive χ and nᵣ ≥ 1. Draw the
+film energy using residual regression scatter and the extra peak error
+added in quadrature. Draw the film index independently and use the same
+sampled index for inversion and the bound. The shared controls default
+to illustrative standard deviations of 10 meV and 0.02 in nᵣ. These
+are sensitivity assumptions, not measured errors. Zero removes the
+corresponding extra term. Solvent constants remain fixed. Systematic
+solution-to-film differences and model bias are unquantified.
+Rejection is a conditioning diagnostic. χ within two standard errors of
+zero is labeled for information and carries no separate penalty.
 
 ## Film atlas
 
@@ -59,21 +66,24 @@ for details, or focus it and press Enter. Close with the button or Escape.
 
 1. Work with direct α = [(E_vac − E)/χ + α₁(nᵣ²)]/2 before truncation.
    Require at least four calibration solvents, positive holdout slopes,
-   χ above two standard errors, some physical draws and finite nonzero
+   some physical draws and finite nonzero
    prediction error. A direct value below the physical floor can contribute
    as a noisy observation. Filtering before weighting can bias the estimate.
 2. Use the larger of the held-out α RMSE and the regression prediction
    standard error s√[1 + 1/N + (x − x̄)²/Sxx] / (2χ), where s is residual
-   standard deviation in eV. This penalizes extrapolation and small slopes.
+   standard deviation in eV. Add the extra film peak error divided by 2χ in quadrature. The index is shared across probes and propagated after weighting.
 3. For each probe use the median α across preparations. Use the largest
    squared error plus mean squared deviation from that median as variance.
    Multiple samples sharing a calibration do not add independent votes.
 4. Use inverse variance weights with a DerSimonian–Laird between-probe
-   variance component. Transform the weighted α and ±1 standard error
-   endpoints to ε. Withhold unphysical central results or ranges. Require
-   two distinct eligible probes. At three or more, repeat after dropping
-   each probe. Exported row weights split one probe's share among its rows
-   for display. The estimate itself uses the probe median.
+   variance component. Draw the combined α from its Gaussian approximation,
+   propagate a shared index deviation and condition once on the physical
+   region using the largest sampled floor. Use one median index per probe
+   for the shift in optical response. With one validated film, use its
+   own nonlinear conditional distribution. Label single probes explicitly.
+   Without physical draws, return no estimate. Leave-one-probe-out checks
+   use the same physical conditioning. Exported weights split a probe's
+   contribution across preparations for display.
 5. Flag a pair differing by over twice the square root of the sum of their
    variances. Flag a red shift across the available dye mass endpoints.
    These are exploratory checks. Related probes can have correlated errors.
@@ -174,12 +184,12 @@ The Film atlas opens with a shared logarithmic ε scale for the contributing
 preparations in each host. Select one host for a closer look. Where no
 pooling is possible, the single-host view shows available individual
 predictions. Medians and central 68% intervals use accepted draws, while
-the dashed line pools direct responses before filtering. The two can
+the dashed line shows the conditioned host estimate. The two can
 therefore differ even when the displayed medians agree.
 
 The purple lines come from `spec2epsilon/data/film_permittivity.csv`.
-Literature CSV exports conditions, DOI and any reported uncertainty.
-These are independent finite-frequency measurements of reference samples.
+Literature CSV exports conditions, source URL, DOI where available and reported uncertainty.
+These are independent literature values. TCTA is a 5 mol% FIrpic blend and the PMMA value of 3.3 is tabulated without a specified frequency.
 They never enter fits, weighting or bounds. Only exact published host labels
 are matched. No match is inferred for uploaded films or PS blends.
 The RS420 value is grade-specific and lies below the E48R optical
@@ -218,14 +228,15 @@ values. Under default film rules these are 1,2-dichloroethane and
 2-methyltetrahydrofuran. No material is fitted to the electrical targets.
 
 With all published hosts selected, expand the agreement panel. Each host
-counts once after averaging electrical references. The default matched
-hosts are PMMA, Zeonex and CBP. PS fails the visible physical bound.
-Mean absolute error changes from 0.900 to 0.800 with both substitutions.
-Using the same optical curves at 632.8 nm gives a baseline of 0.824.
-The difference is largely a change in the CBP optical reference. Sample
-preparation, loading and optical dispersion uncertainty are outside the
-reported fit intervals. Keep visible inputs as the default pending further
-validation.
+counts once after averaging listed ε values without precision weighting.
+These descriptive targets mix grades and frequencies. DPEPO and TCTA
+use only SiAz. TCTA has a different guest in the reference sample and
+lacks a matched 632.8 nm curve. A missing deposited n does not remove a
+host from the four optical scenarios. At default settings six-host MAE is
+0.622 direct, 0.621 conditioned visible, 0.576 film-only extrapolation,
+0.639 solvent-only and 0.590 both. These comparisons do not validate the
+assumed errors. For the five matched curves visible to both gives
+0.621 to 0.602. Run `node tests/film_prediction.cjs` after rebuilding.
 
 For paired emission cross-validation use the same exclusions in both runs.
 

@@ -44,26 +44,35 @@ function dispersionNote(trials,choice,omit){
  [...hosts].map(name=>{const d=opticalData.get(name);return d?'<p>'+name+' ≈ '+fmt(d.n_inf,3)+' · '+esc(d.source)+' · '+dispersionLink(name)+'</p>':''}).join('')+
  '<button id="fxDisp">Dispersion CSV with DOIs</button></details>'
 }
-function indexBenchmark(groups,omit){
+function benchmarkRows(groups,omit){
  const scores=[]
  for(const name of new Set(filmReferences.map(r=>r.host))){
   const refs=filmReferences.filter(r=>r.host===name)
   const target=sum(refs,r=>r.epsilon)/refs.length
   const trials=groups.filter(r=>r.host===name&&!r.exclude_reason)
-  const values=[1,0,3,4,2].map(mode=>consensus(filmEstimates(trials.map(t=>opticalTrial(t,mode,null)),omit)).value)
-  // Same optical specimen / axis at both wavelengths isolates film dispersion.
+  const calculate=rows=>consensus(filmEstimates(rows,omit))
+  const modes=[0,3,4,2,1].map(m=>calculate(trials.map(t=>opticalTrial(t,m,null))))
   const at632=opticalData.get(name)?.fit_632nm
-  const control=at632?consensus(filmEstimates(trials.map(t=>withIndex(t,true,at632)),omit)).value:null
-  scores.push({name,target,values,control})
+  const control=at632?calculate(trials.map(t=>withIndex(t,true,at632))).value:null
+  const first=modes[0]
+  scores.push({name,target,control,count:first.probes.length,low:first.low,high:first.high,
+   values:[first.direct,...modes.map(m=>m.value)]})
  }
- const matched=scores.filter(r=>r.values.every(Number.isFinite))
- const mae=i=>sum(matched,r=>Math.abs(r.values[i]-r.target))/matched.length
+ return scores
+}
+function indexBenchmark(groups,omit){
+ const scores=benchmarkRows(groups,omit)
+ const matched=scores.filter(r=>r.values.slice(0,5).every(Number.isFinite))
  const same=matched.filter(r=>Number.isFinite(r.control))
- const controlMAE=fn=>fmt(sum(same,r=>Math.abs(fn(r)-r.target))/same.length,3)
- const labels=['Original','Visible','Film n∞','Solvent n∞','Both n∞']
+ const mae=(rows,fn)=>rows.length?fmt(sum(rows,r=>Math.abs(fn(r)-r.target))/rows.length,3):'—'
+ const labels=['Direct visible','Visible','Film n∞','Solvent n∞','Both n∞','Original indices']
+ const multi=matched.filter(r=>r.count>1)
+ const err=(rows,i)=>mae(rows,r=>r.values[i])
  return '<details id="fxBenchmark"><summary>How do the indices affect agreement?</summary>'+
- (matched.length?'<p>Mean absolute error across '+matched.length+' comparable hosts. Visible <strong>'+fmt(mae(1),3)+'</strong> → both n∞ <strong>'+fmt(mae(4),3)+'</strong>.</p>':'')+
- table(['Inputs',...scores.map(r=>r.name),'MAE'],[['Measured',...scores.map(r=>fmt(r.target,2)),'—'],...labels.map((label,i)=>[label,...scores.map(r=>Number.isFinite(r.values[i])?fmt(r.values[i],3):'—'),matched.length?fmt(mae(i),3):'—'])])+
- (same.length?'<p><strong>Same optical curves</strong> · For '+same.map(r=>r.name).join(', ')+', starting at 632.8 nm on the same curves gives MAE '+controlMAE(r=>r.control)+' → '+controlMAE(r=>r.values[2])+' with film extrapolation → '+controlMAE(r=>r.values[4])+' with both. This separates the change of optical source and axis from dispersion.</p>':'')+
- '<p>Each host counts once. CBP uses the mean of two measurements. A dash means no valid pooled prediction. Only hosts valid in every row enter MAE. Original uses deposited film indices. Visible uses 632.8 nm. Solvent selections and exclusions stay fixed. Missing dispersion retains the selected input.</p></details>'
+ '<p>Mean absolute error across '+matched.length+' matched hosts. Direct visible '+err(matched,0)+' → conditioned visible <strong>'+err(matched,1)+'</strong> → both n∞ <strong>'+err(matched,4)+'</strong>.</p>'+
+ table(['Inputs',...scores.map(r=>r.name),'MAE'],[['Reference mean',...scores.map(r=>fmt(r.target,3)),'—'],
+ ['Visible probes',...scores.map(r=>r.count),'—'],...labels.map((label,i)=>[label,...scores.map(r=>fmt(r.values[i],3)),matched.every(r=>Number.isFinite(r.values[i]))?err(matched,i):'—'])])+
+ '<p>Visible through both n∞ for '+multi.length+' multi-probe hosts · '+err(multi,1)+' → '+err(multi,4)+'.</p>'+
+ (same.length?'<p><strong>Same optical curves</strong> · For '+same.map(r=>r.name).join(', ')+', starting at 632.8 nm on the same curves gives MAE '+mae(same,r=>r.control)+' → '+err(same,2)+' with film extrapolation → '+err(same,4)+' with both.</p>':'')+
+ '<p>Each host counts once. Reference values are arithmetic means across listed reports, including different frequencies and grades. TCTA is a blend proxy. The direct row uses the current weights before conditioning. Single probes use their own prediction draws. The MAE requires complete direct, visible and n∞ predictions. Original indices may be missing and do not determine inclusion. A dash means unavailable. Missing dispersion retains the input index.</p></details>'
 }

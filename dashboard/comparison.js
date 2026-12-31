@@ -25,12 +25,12 @@ function filmComparison(results, selected, local){
  const measured=r=>(r.approximate==='yes'?'≈ ':'')+fmt(r.epsilon,2)+(r.reported_uncertainty?' ± '+fmt(r.reported_uncertainty,2):'')
  const hasRefs=groups.some(g=>g.refs.length)
  let html='<div class="fc"><h2>Film permittivity by probe</h2><p>Dots show medians. Lines span the central 68% of accepted draws on a log scale. Each row is one preparation.</p>'+
- '<div class="fcKey"><span><i></i>Probe</span><span class="fcWarn"><i></i>≥20% rejected</span><span class="fcPool">Weighted ε</span>'+
+ '<div class="fcKey"><span><i></i>Probe</span><span class="fcPool">Host estimate</span>'+
  (hasRefs?'<span class="fcRef">Measured ε</span>':'')+'</div>'
- if(hasRefs)html+='<p>Electrical measurements are independent benchmarks. Frequency, host grade and dye loading can differ from the fluorescence samples. References do not affect the fit or weights.</p>'
+ if(hasRefs)html+='<p>Literature references are independent benchmarks. TCTA contains 5 mol% FIrpic. Frequency, host grade and dye loading can differ from the fluorescence samples. References do not affect the fit or weights.</p>'
  for(const {name,refs,weighted,pooled,rows} of groups){
-  html+='<div class="fcGroup"><div class="fcHead"><h3>'+esc(name)+'</h3><span>'+(weighted?'Weighted ε '+fmt(weighted,2):pooled?'Outside physical bounds':'No pooled estimate')+'</span>'+
-   (refs.length?'<span class="fcPurple">Measured ε '+refs.map(measured).join(' and ')+'</span>':'')+'</div>'
+  html+='<div class="fcGroup"><div class="fcHead"><h3>'+esc(name)+'</h3><span>'+(weighted?(rows[0]?.probe_count===1?'Single probe ε ':'Weighted ε ')+fmt(weighted,2):pooled?'Outside physical bounds':'No pooled estimate')+'</span>'+
+   (refs.length?'<span class="fcPurple">Measured ε '+refs.map(measured).join(', ')+(name==='TCTA'?' (blend proxy)':'')+'</span>':'')+'</div>'
   if(rows.length){
    const optical=rows.find(r=>r.nr_doi)
    html+='<p>nᵣ '+[...new Set(rows.map(r=>r.nr))].join(', ')+(optical?(optical.nr_wavelength_nm==='infinity'?' · electronic limit':' at '+optical.nr_wavelength_nm+' nm')+' · <a href="https://doi.org/'+optical.nr_doi+'" target="_blank" rel="noopener">'+optical.nr_doi+'</a>':'')+'</p>'
@@ -42,7 +42,7 @@ function filmComparison(results, selected, local){
     if(r.dye_mass_mg)label+=' · '+r.dye_mass_mg+' mg'
     else if(r.probe_wt_pct!=null)label+=' · '+r.probe_wt_pct+' wt%'
     else if(r.sample!==name)label+=' · '+r.sample
-    html+='<div class="fcRow'+(r.rejected_pct>=20?' fcWarn':'')+'"><div>'+esc(label)+'<span class="fcRange">'+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
+    html+='<div class="fcRow"><div>'+esc(label)+'<span class="fcRange">'+fmt(r.p16,2)+' – '+fmt(r.p84,2)+'</span></div>'+
      '<div class="fcTrack" aria-hidden="true">'+grid+'<span class="fcInterval" style="left:'+pos(r.p16)+'%;width:'+(pos(r.p84)-pos(r.p16))+'%"></span>'+mark(r.epsilon,'fcDot')+'</div>'+
      '<span>'+fmt(r.epsilon,2)+'</span><span>'+fmt(r.rejected_pct,1)+'%</span></div>'
    }
@@ -50,7 +50,10 @@ function filmComparison(results, selected, local){
    if(rows.some(r=>refs.some(t=>t.epsilon<r.nr**2)))html+='<p class="fcFloor">At least one measurement falls below the assumed nᵣ² floor ('+
     [...new Set(rows.map(r=>fmt(r.nr**2,3)))].join(', ')+'). Check the refractive index and sample grade before comparing.</p>'
   }
-  for(const r of refs)html+='<div class="fcCitation"><span class="fcPurple">ε '+measured(r)+'</span> · '+esc(r.material)+' · '+esc(r.conditions)+'<br>'+esc(r.citation)+' · <a target="_blank" rel="noopener" href="https://doi.org/'+r.doi+'">'+esc(r.doi)+'</a></div>'
+  for(const r of refs){
+   const url=esc(r.source_url)
+   html+='<div class="fcCitation"><span class="fcPurple">ε '+measured(r)+'</span> · '+esc(r.material)+' · '+esc(r.conditions)+'<br>'+esc(r.citation)+' · <a target="_blank" rel="noopener" href="'+url+'">'+esc(r.doi||'Thesis PDF')+'</a></div>'
+  }
   html+='</div>'
  }
  return html+(hasRefs?'<button id="fxReferences">Literature CSV</button>':'')+'</div>'
